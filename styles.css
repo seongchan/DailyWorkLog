@@ -1001,3 +1001,429 @@
 .dwl-date-format-preview-invalid {
 	color: var(--text-error);
 }
+
+/* Weekly Memo Dashboard — planner-style weekly spread (uses Obsidian theme variables) */
+
+.dwl-weekly-view {
+	padding: 1.25rem 1.5rem 2.5rem;
+	max-width: 1280px;
+	margin: 0 auto;
+	display: flex;
+	flex-direction: column;
+	gap: 1rem;
+	color: var(--text-normal);
+	box-sizing: border-box;
+}
+
+.dwl-weekly-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+	padding-bottom: 0.65rem;
+	border-bottom: 1px solid var(--background-modifier-border);
+}
+
+.dwl-weekly-title-area {
+	display: flex;
+	align-items: baseline;
+	gap: 0.75rem;
+	flex-wrap: wrap;
+}
+
+.dwl-weekly-title {
+	margin: 0;
+	font-size: 1.4rem;
+	font-weight: 700;
+	letter-spacing: -0.01em;
+	color: var(--text-normal);
+}
+
+.dwl-weekly-range {
+	font-size: var(--font-ui-small);
+	color: var(--text-muted);
+}
+
+.dwl-weekly-controls {
+	display: flex;
+	align-items: center;
+	gap: 0.4rem;
+}
+
+.dwl-weekly-nav-btn.dwl-weekly-nav-btn {
+	background: var(--background-secondary);
+	color: var(--text-normal);
+	border: 1px solid var(--background-modifier-border);
+	border-radius: var(--radius-s);
+	padding: 0.3rem 0.65rem;
+	font-size: var(--font-ui-small);
+	font-weight: 500;
+	cursor: pointer;
+	box-shadow: none;
+	transition: background 0.15s ease;
+}
+
+.dwl-weekly-nav-btn.dwl-weekly-nav-btn:hover {
+	background: var(--background-modifier-hover);
+}
+
+.dwl-weekly-sheet-wrap {
+	width: 100%;
+	overflow-x: auto;
+}
+
+.dwl-weekly-sheet {
+	min-width: 920px;
+	background: var(--background-primary);
+	border: 1px solid var(--background-modifier-border);
+	border-radius: var(--radius-m);
+	overflow: hidden;
+	display: flex;
+	flex-direction: column;
+}
+
+/* Top 8-column strip: mini calendar + 7 Mon..Sun To-Do columns */
+
+.dwl-weekly-top {
+	display: grid;
+	grid-template-columns: 168px repeat(7, minmax(105px, 1fr));
+	border-bottom: 1px solid var(--background-modifier-border);
+	background: var(--background-primary);
+}
+
+.dwl-weekly-cal-col {
+	padding: 0.75rem 0.65rem 0.65rem;
+	border-right: 1px solid var(--background-modifier-border);
+	background: var(--background-secondary);
+	display: flex;
+	flex-direction: column;
+	gap: 0.45rem;
+}
+
+.dwl-weekly-month-header {
+	display: flex;
+	align-items: baseline;
+	gap: 0.35rem;
+	padding-bottom: 0.3rem;
+	border-bottom: 1px solid var(--background-modifier-border);
+}
+
+.dwl-weekly-month-num {
+	font-size: 1.35rem;
+	font-weight: 700;
+	line-height: 1;
+	color: var(--text-normal);
+}
+
+.dwl-weekly-month-meta {
+	display: flex;
+	align-items: baseline;
+	gap: 0.3rem;
+	min-width: 0;
+}
+
+.dwl-weekly-month-name {
+	font-size: 0.7rem;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	color: var(--text-muted);
+}
+
+.dwl-weekly-month-year {
+	font-size: 0.65rem;
+	color: var(--text-faint);
+}
+
+.dwl-weekly-mini-cal {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.dwl-weekly-mini-weekdays,
+.dwl-weekly-mini-row {
+	display: grid;
+	grid-template-columns: repeat(7, 1fr);
+	align-items: center;
+	text-align: center;
+}
+
+.dwl-weekly-mini-weekdays {
+	padding-bottom: 2px;
+}
+
+.dwl-weekly-mini-weekday {
+	font-size: 0.62rem;
+	font-weight: 600;
+	color: var(--text-faint);
+}
+
+.dwl-weekly-mini-weekday.is-sun,
+.dwl-weekly-mini-day.is-sun {
+	color: var(--text-error);
+}
+
+.dwl-weekly-mini-weekday.is-sat,
+.dwl-weekly-mini-day.is-sat {
+	color: var(--text-muted);
+}
+
+.dwl-weekly-mini-row {
+	border: 1px solid transparent;
+	border-radius: 3px;
+	padding: 1px 0;
+}
+
+.dwl-weekly-mini-row.is-current-week {
+	border-color: var(--text-muted);
+	background: var(--background-primary);
+}
+
+.dwl-weekly-mini-day.dwl-weekly-mini-day {
+	background: transparent;
+	border: none;
+	box-shadow: none;
+	padding: 1px 0;
+	margin: 0;
+	height: auto;
+	min-width: 0;
+	font-size: 0.68rem;
+	line-height: 1.35;
+	color: var(--text-normal);
+	cursor: pointer;
+	border-radius: 2px;
+}
+
+.dwl-weekly-mini-day.dwl-weekly-mini-day:hover {
+	background: var(--background-modifier-hover);
+}
+
+.dwl-weekly-mini-day.dwl-weekly-mini-day.is-outside {
+	opacity: 0.38;
+}
+
+.dwl-weekly-mini-day.dwl-weekly-mini-day.is-today {
+	font-weight: 700;
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}
+
+/* 7 Day To-Do columns */
+
+.dwl-weekly-day-col {
+	padding: 0.6rem 0.55rem 0.75rem;
+	border-right: 1px solid var(--background-modifier-border);
+	display: flex;
+	flex-direction: column;
+	gap: 0.45rem;
+	min-height: 148px;
+	min-width: 0;
+}
+
+.dwl-weekly-day-col:last-child {
+	border-right: none;
+}
+
+.dwl-weekly-day-col.is-today {
+	background: color-mix(in srgb, var(--interactive-accent) 5%, var(--background-primary));
+}
+
+.dwl-weekly-day-header-row {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 0.25rem;
+	padding-bottom: 0.35rem;
+	border-bottom: 1px solid var(--background-modifier-border);
+}
+
+.dwl-weekly-day-header.dwl-weekly-day-header {
+	display: inline-flex;
+	align-items: baseline;
+	gap: 0.3rem;
+	background: transparent;
+	border: none;
+	box-shadow: none;
+	padding: 0;
+	margin: 0;
+	height: auto;
+	color: var(--text-normal);
+	cursor: default;
+	text-align: left;
+}
+
+.dwl-weekly-day-header.dwl-weekly-day-header.is-clickable {
+	cursor: pointer;
+}
+
+.dwl-weekly-day-header.dwl-weekly-day-header.is-clickable:hover .dwl-weekly-day-num,
+.dwl-weekly-day-header.dwl-weekly-day-header.is-clickable:hover .dwl-weekly-day-weekday {
+	color: var(--interactive-accent);
+}
+
+.dwl-weekly-day-header.dwl-weekly-day-header:disabled {
+	opacity: 0.75;
+}
+
+.dwl-weekly-day-num {
+	font-size: 1.1rem;
+	font-weight: 700;
+	line-height: 1.1;
+	color: var(--text-normal);
+}
+
+.dwl-weekly-day-weekday {
+	font-size: 0.68rem;
+	font-weight: 600;
+	color: var(--text-muted);
+	white-space: nowrap;
+}
+
+.dwl-weekly-day-col.is-sun .dwl-weekly-day-num,
+.dwl-weekly-day-col.is-sun .dwl-weekly-day-weekday {
+	color: var(--text-error);
+}
+
+.dwl-weekly-day-col.is-today .dwl-weekly-day-num {
+	color: var(--interactive-accent);
+}
+
+.dwl-weekly-week-badge {
+	font-size: 0.65rem;
+	font-weight: 600;
+	letter-spacing: 0.05em;
+	color: var(--text-faint);
+	white-space: nowrap;
+}
+
+.dwl-weekly-day-todos {
+	display: flex;
+	flex-direction: column;
+	gap: 0.3rem;
+	min-width: 0;
+}
+
+.dwl-weekly-todo-item {
+	display: flex;
+	align-items: flex-start;
+	gap: 0.35rem;
+	font-size: 0.78rem;
+	line-height: 1.35;
+	color: var(--text-normal);
+	cursor: pointer;
+	padding: 0.1rem 0.15rem;
+	border-radius: 3px;
+}
+
+.dwl-weekly-todo-item:hover {
+	background: var(--background-modifier-hover);
+}
+
+.dwl-weekly-todo-checkbox {
+	margin: 0.15rem 0 0;
+	flex-shrink: 0;
+	cursor: pointer;
+}
+
+.dwl-weekly-todo-text {
+	word-break: break-word;
+	min-width: 0;
+}
+
+.dwl-weekly-todo-item.is-checked .dwl-weekly-todo-text {
+	text-decoration: line-through;
+	color: var(--text-faint);
+}
+
+/* Bottom full-width Notes grid area (Diary entries) */
+
+.dwl-weekly-notes-area {
+	position: relative;
+	min-height: 440px;
+	padding: 0.85rem 1.25rem 1.5rem;
+	background-color: var(--background-primary);
+	background-image:
+		linear-gradient(to right, color-mix(in srgb, var(--background-modifier-border) 38%, transparent) 1px, transparent 1px),
+		linear-gradient(to bottom, color-mix(in srgb, var(--background-modifier-border) 38%, transparent) 1px, transparent 1px);
+	background-size: 20px 20px;
+}
+
+.dwl-weekly-notes-label {
+	font-size: 0.72rem;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	color: var(--text-faint);
+	margin-bottom: 0.85rem;
+}
+
+.dwl-weekly-notes-empty {
+	padding: 3rem 1rem;
+	text-align: center;
+	font-size: var(--font-ui-small);
+	color: var(--text-muted);
+}
+
+.dwl-weekly-notes-list {
+	display: flex;
+	flex-direction: column;
+	gap: 1.15rem;
+}
+
+.dwl-weekly-note-entry {
+	display: flex;
+	flex-direction: column;
+	gap: 0.3rem;
+	padding-bottom: 0.9rem;
+	border-bottom: 1px dashed var(--background-modifier-border);
+}
+
+.dwl-weekly-note-entry:last-child {
+	border-bottom: none;
+	padding-bottom: 0;
+}
+
+.dwl-weekly-note-heading.dwl-weekly-note-heading {
+	align-self: flex-start;
+	display: inline-flex;
+	align-items: baseline;
+	gap: 0.15rem;
+	background: transparent;
+	border: none;
+	box-shadow: none;
+	padding: 0;
+	margin: 0;
+	height: auto;
+	font-size: 0.95rem;
+	font-weight: 700;
+	color: var(--text-normal);
+	cursor: pointer;
+	text-align: left;
+}
+
+.dwl-weekly-note-heading.dwl-weekly-note-heading:hover .dwl-weekly-note-title,
+.dwl-weekly-note-heading.dwl-weekly-note-heading:hover .dwl-weekly-note-date {
+	color: var(--interactive-accent);
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+.dwl-weekly-note-date {
+	font-size: 0.82rem;
+	font-weight: 600;
+	color: var(--text-muted);
+}
+
+.dwl-weekly-note-date.is-standalone {
+	font-size: 0.9rem;
+	color: var(--text-normal);
+}
+
+.dwl-weekly-note-body {
+	white-space: pre-wrap;
+	word-break: break-word;
+	font-size: 0.875rem;
+	line-height: 1.65;
+	color: var(--text-normal);
+	cursor: pointer;
+}

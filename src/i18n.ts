@@ -16,8 +16,10 @@ import type { MarkerLanguage } from "./parser";
 export type UIStringKey =
 	| "ribbonOpenSidebar"
 	| "ribbonOpenDashboard"
+	| "ribbonOpenWeeklyMemo"
 	| "commandOpenSidebar"
 	| "commandOpenDashboard"
+	| "commandOpenWeeklyMemo"
 	| "todoPlaceholder"
 	| "modalAddTitle"
 	| "modalEditTitle"
@@ -105,14 +107,26 @@ export type UIStringKey =
 	| "statTopCategoryPct"
 	| "categoryDistTitle"
 	| "periodSummaryTitle"
-	| "activityNotesTitle";
+	| "activityNotesTitle"
+	| "weeklyMemoTitle"
+	| "weeklyMemoNotesLabel"
+	| "weeklyMemoPrevWeek"
+	| "weeklyMemoNextWeek"
+	| "weeklyMemoBtnPrev"
+	| "weeklyMemoBtnNext"
+	| "weeklyMemoThisWeek"
+	| "weeklyMemoNoNotes"
+	| "weeklyMemoOpenNoteTooltip"
+	| "weeklyMemoNoNoteTooltip";
 
 export const STRINGS: Record<MarkerLanguage, Record<UIStringKey, string>> = {
 	en: {
 		ribbonOpenSidebar: "Open DailyWorkLog",
 		ribbonOpenDashboard: "Open Work Insights",
+		ribbonOpenWeeklyMemo: "Open Weekly Memo",
 		commandOpenSidebar: "Open sidebar",
 		commandOpenDashboard: "Open Work Insights",
+		commandOpenWeeklyMemo: "Open Weekly Memo",
 		todoPlaceholder: "Add a new to-do... (Enter)",
 		modalAddTitle: "What did you do?",
 		modalEditTitle: "Edit Daily Activity",
@@ -206,13 +220,25 @@ export const STRINGS: Record<MarkerLanguage, Record<UIStringKey, string>> = {
 		categoryDistTitle: "Time Distribution by Category",
 		periodSummaryTitle: "Period Summary",
 		activityNotesTitle: "Recent Note Activities",
+		weeklyMemoTitle: "Weekly Memo",
+		weeklyMemoNotesLabel: "Notes",
+		weeklyMemoPrevWeek: "Previous week",
+		weeklyMemoNextWeek: "Next week",
+		weeklyMemoBtnPrev: "‹ Prev",
+		weeklyMemoBtnNext: "Next ›",
+		weeklyMemoThisWeek: "This week",
+		weeklyMemoNoNotes: "No diary notes recorded this week.",
+		weeklyMemoOpenNoteTooltip: "Open daily note",
+		weeklyMemoNoNoteTooltip: "No daily note for this date",
 	},
 
 	ko: {
 		ribbonOpenSidebar: "DailyWorkLog 열기",
 		ribbonOpenDashboard: "DailyWorkLog 일과 인사이트 열기",
+		ribbonOpenWeeklyMemo: "DailyWorkLog 주간 메모 열기",
 		commandOpenSidebar: "사이드바 열기",
 		commandOpenDashboard: "일과 인사이트 열기",
+		commandOpenWeeklyMemo: "주간 메모 열기",
 		todoPlaceholder: "새로운 할 일 추가... (Enter)",
 		modalAddTitle: "무엇을 했나요?",
 		modalEditTitle: "일과 수정",
@@ -306,6 +332,16 @@ export const STRINGS: Record<MarkerLanguage, Record<UIStringKey, string>> = {
 		categoryDistTitle: "카테고리별 기록 시간 분포",
 		periodSummaryTitle: "기간 요약",
 		activityNotesTitle: "최근 일간 노트 작업 내역",
+		weeklyMemoTitle: "주간 메모",
+		weeklyMemoNotesLabel: "Notes",
+		weeklyMemoPrevWeek: "이전 주",
+		weeklyMemoNextWeek: "다음 주",
+		weeklyMemoBtnPrev: "‹ 이전",
+		weeklyMemoBtnNext: "이후 ›",
+		weeklyMemoThisWeek: "이번 주",
+		weeklyMemoNoNotes: "이번 주에 작성된 다이어리가 없습니다.",
+		weeklyMemoOpenNoteTooltip: "데일리 노트 열기",
+		weeklyMemoNoNoteTooltip: "이 날짜의 데일리 노트가 없습니다",
 	},
 };
 

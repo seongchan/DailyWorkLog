@@ -1,6 +1,7 @@
 import { getLanguage, Plugin, setTooltip, TFile } from "obsidian";
 import { DailyWorkLogView, VIEW_TYPE_DAILY_WORK_LOG } from "./view";
 import { DashboardView, VIEW_TYPE_DASHBOARD } from "./DashboardView";
+import { WeeklyMemoView, VIEW_TYPE_WEEKLY_MEMO } from "./WeeklyMemoView";
 import { t } from "./i18n";
 import { DailyWorkLogSettingTab } from "./SettingTab";
 import { DEFAULT_SETTINGS, migrateLoadedSettings, type DailyWorkLogSettings, type SidebarTheme } from "./settings";
@@ -10,6 +11,7 @@ export default class DailyWorkLogPlugin extends Plugin {
 	private lastSelfWrite: { path: string; content: string } | null = null;
 	private sidebarRibbonEl!: HTMLElement;
 	private dashboardRibbonEl!: HTMLElement;
+	private weeklyMemoRibbonEl!: HTMLElement;
 
 	async onload(): Promise<void> {
 		await this.loadSettings();
@@ -17,10 +19,19 @@ export default class DailyWorkLogPlugin extends Plugin {
 
 		this.registerView(VIEW_TYPE_DAILY_WORK_LOG, (leaf) => new DailyWorkLogView(leaf, this));
 		this.registerView(VIEW_TYPE_DASHBOARD, (leaf) => new DashboardView(leaf, this));
+		this.registerView(VIEW_TYPE_WEEKLY_MEMO, (leaf) => new WeeklyMemoView(leaf, this));
 
 		this.dashboardRibbonEl = this.addRibbonIcon("gauge", t("ribbonOpenDashboard", this.settings.language), () => {
 			void this.activateDashboard();
 		});
+
+		this.weeklyMemoRibbonEl = this.addRibbonIcon(
+			"calendar-days",
+			t("ribbonOpenWeeklyMemo", this.settings.language),
+			() => {
+				void this.activateWeeklyMemo();
+			}
+		);
 
 		this.sidebarRibbonEl = this.addRibbonIcon("calendar-clock", t("ribbonOpenSidebar", this.settings.language), () => {
 			void this.activateView();
@@ -40,6 +51,12 @@ export default class DailyWorkLogPlugin extends Plugin {
 			id: "open-dashboard",
 			name: t("commandOpenDashboard", this.settings.language),
 			callback: () => void this.activateDashboard(),
+		});
+
+		this.addCommand({
+			id: "open-weekly-memo",
+			name: t("commandOpenWeeklyMemo", this.settings.language),
+			callback: () => void this.activateWeeklyMemo(),
 		});
 
 		this.registerEvent(
@@ -103,6 +120,7 @@ export default class DailyWorkLogPlugin extends Plugin {
 	refreshViews(): void {
 		setTooltip(this.sidebarRibbonEl, t("ribbonOpenSidebar", this.settings.language));
 		setTooltip(this.dashboardRibbonEl, t("ribbonOpenDashboard", this.settings.language));
+		setTooltip(this.weeklyMemoRibbonEl, t("ribbonOpenWeeklyMemo", this.settings.language));
 
 		for (const leaf of this.app.workspace.getLeavesOfType(VIEW_TYPE_DAILY_WORK_LOG)) {
 			if (leaf.view instanceof DailyWorkLogView) {
@@ -111,6 +129,11 @@ export default class DailyWorkLogPlugin extends Plugin {
 		}
 		for (const leaf of this.app.workspace.getLeavesOfType(VIEW_TYPE_DASHBOARD)) {
 			if (leaf.view instanceof DashboardView) {
+				void leaf.view.refresh();
+			}
+		}
+		for (const leaf of this.app.workspace.getLeavesOfType(VIEW_TYPE_WEEKLY_MEMO)) {
+			if (leaf.view instanceof WeeklyMemoView) {
 				void leaf.view.refresh();
 			}
 		}
@@ -138,6 +161,19 @@ export default class DailyWorkLogPlugin extends Plugin {
 		if (!leaf) {
 			leaf = workspace.getLeaf("tab");
 			await leaf.setViewState({ type: VIEW_TYPE_DASHBOARD, active: true });
+		}
+
+		void workspace.revealLeaf(leaf);
+	}
+
+	/** Opens the Weekly Memo dashboard as a separate tab in the main workspace area. */
+	async activateWeeklyMemo(): Promise<void> {
+		const { workspace } = this.app;
+		let leaf = workspace.getLeavesOfType(VIEW_TYPE_WEEKLY_MEMO)[0];
+
+		if (!leaf) {
+			leaf = workspace.getLeaf("tab");
+			await leaf.setViewState({ type: VIEW_TYPE_WEEKLY_MEMO, active: true });
 		}
 
 		void workspace.revealLeaf(leaf);

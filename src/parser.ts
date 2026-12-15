@@ -326,6 +326,38 @@ export function parseDailyNote(content: string): ParsedDailyNote {
 }
 
 /**
+ * Extracts the raw text of the `# Diary` / `# 다이어리` (journal) block,
+ * trimming leading/trailing blank lines while preserving internal line breaks
+ * and indentation. Returns `""` when the file is legacy (no markers), has no
+ * journal marker, or has only whitespace inside the block.
+ *
+ * Kept separate from `parseDailyNote()` so the sidebar remains unaffected
+ * (AGENTS.md 1.6) while the Weekly Memo dashboard can display journal notes.
+ */
+export function extractJournalBlock(content: string): string {
+	const { lines, bodyStart } = stripFrontmatter(content);
+	const layout = splitBlocksByMarker(lines, bodyStart);
+
+	if (layout.legacy || !layout.blocks.journal) {
+		return "";
+	}
+
+	const range = layout.blocks.journal;
+	const extracted = linesInRange(lines, range).map(({ text }) => stripTrailingCarriageReturn(text));
+
+	let start = 0;
+	while (start < extracted.length && extracted[start].trim() === "") {
+		start++;
+	}
+	let end = extracted.length - 1;
+	while (end >= start && extracted[end].trim() === "") {
+		end--;
+	}
+
+	return start <= end ? extracted.slice(start, end + 1).join("\n") : "";
+}
+
+/**
  * Re-validates that `line` still represents the exact same rendered To-Do
  * item (same checked state AND same text) before a caller mutates it in
  * place. The file may have changed between render and the user's click

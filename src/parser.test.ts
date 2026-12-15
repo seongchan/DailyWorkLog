@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
 	appendLineToBlock,
+	extractJournalBlock,
 	isTopLevelOrMarker,
 	parseDailyNote,
 	parseTimeline,
@@ -623,5 +624,45 @@ describe("stripHtml", () => {
 
 	it("returns an empty string for an all-tags input", () => {
 		expect(stripHtml("<div></div>")).toBe("");
+	});
+});
+
+describe("extractJournalBlock", () => {
+	it("extracts content under # Diary and # 다이어리 (both legacy and current spellings)", () => {
+		const en = "# Event\n- 09:00 - 10:00 work\n\n# Diary\n\n### Title\nLine 1\nLine 2\n\n";
+		expect(extractJournalBlock(en)).toBe("### Title\nLine 1\nLine 2");
+
+		const ko = "# 할일\n- [ ] task\n\n# 다이어리\n오늘 메모\n";
+		expect(extractJournalBlock(ko)).toBe("오늘 메모");
+
+		const legacy = "# _Diary\n\nLegacy diary entry\n";
+		expect(extractJournalBlock(legacy)).toBe("Legacy diary entry");
+	});
+
+	it("stops at the next reserved block marker when Diary comes before other blocks", () => {
+		const content = [
+			"---",
+			"tags: [daily]",
+			"---",
+			"# 다이어리",
+			"### 오전 회고",
+			"내용 1",
+			"",
+			"내용 2",
+			"# ToDo",
+			"- [ ] should not bleed into diary",
+		].join("\n");
+		expect(extractJournalBlock(content)).toBe("### 오전 회고\n내용 1\n\n내용 2");
+	});
+
+	it("returns empty string for legacy files without markers or empty Diary blocks", () => {
+		expect(extractJournalBlock("- [ ] task\nplain note")).toBe("");
+		expect(extractJournalBlock("# Event\n\n# ToDo\n- [ ] task\n# Diary\n   \n\n")).toBe("");
+		expect(extractJournalBlock("# Event\n- 09:00 - 10:00 work")).toBe("");
+	});
+
+	it("strips CRLF carriage returns cleanly", () => {
+		const crlf = "# Diary\r\n### Note\r\nLine A\r\nLine B\r\n";
+		expect(extractJournalBlock(crlf)).toBe("### Note\nLine A\nLine B");
 	});
 });
