@@ -1,5 +1,6 @@
 node_modules/
 dist/
+imsi/
 *.js.map
 
 # Internal-only planning docs — not part of the public repo.
