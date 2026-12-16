@@ -4,6 +4,10 @@ An Obsidian plugin that visualizes daily time tracking (Events) and To-Do lists 
 
 *[한국어 안내는 README.ko.md를 참고하세요.](./README.ko.md)*
 
+![Daily Work Log](./DailyWorkLog.png)
+![Daily Work Log Weekly Dashboard](./DailyWorkLog_Weekly.png)
+![Daily Work Log Work Insights](./DailyWorkLog_Stats.png)
+
 ## Features
 
 - **Grid timeline**: a 10-minute-cell grid in the sidebar — drag across cells to log a new time block, click an existing block to edit it.

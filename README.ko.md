@@ -4,6 +4,10 @@
 
 *[English README is here.](./README.md)*
 
+![Daily Work Log](./DailyWorkLog.png)
+![Daily Work Log 주간 대시보드](./DailyWorkLog_Weekly.png)
+![Daily Work Log 통계 대시보드](./DailyWorkLog_Stats.png)
+
 ## 주요 기능
 
 - **그리드 타임라인**: 사이드바에 10분 단위 셀 그리드 — 드래그로 새 시간 블록을 기록하고, 기존 블록을 클릭해 수정합니다.
