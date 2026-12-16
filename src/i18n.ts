@@ -122,11 +122,11 @@ export type UIStringKey =
 export const STRINGS: Record<MarkerLanguage, Record<UIStringKey, string>> = {
 	en: {
 		ribbonOpenSidebar: "Open DailyWorkLog",
-		ribbonOpenDashboard: "Open Work Insights",
-		ribbonOpenWeeklyMemo: "Open Weekly Memo",
+		ribbonOpenDashboard: "DailyWorkLog Stats",
+		ribbonOpenWeeklyMemo: "DailyWorkLog Weekly",
 		commandOpenSidebar: "Open sidebar",
-		commandOpenDashboard: "Open Work Insights",
-		commandOpenWeeklyMemo: "Open Weekly Memo",
+		commandOpenDashboard: "DailyWorkLog Stats",
+		commandOpenWeeklyMemo: "DailyWorkLog Weekly",
 		todoPlaceholder: "Add a new to-do... (Enter)",
 		modalAddTitle: "What did you do?",
 		modalEditTitle: "Edit Daily Activity",
@@ -156,7 +156,7 @@ export const STRINGS: Record<MarkerLanguage, Record<UIStringKey, string>> = {
 		invalidTimeFormat: "Invalid time format. (e.g. 09:00)",
 		multilineContinuationError:
 			"Line 2 onward can't start like a time range (e.g. 09:00 - 10:00) or a checkbox (e.g. - [ ]) — please rephrase.",
-		dashboardTitle: "Work Insights",
+		dashboardTitle: "DailyWorkLog Stats",
 
 		btnRefresh: "Refresh",
 		statTotalNotes: "Total Notes",
@@ -220,8 +220,8 @@ export const STRINGS: Record<MarkerLanguage, Record<UIStringKey, string>> = {
 		categoryDistTitle: "Time Distribution by Category",
 		periodSummaryTitle: "Period Summary",
 		activityNotesTitle: "Recent Note Activities",
-		weeklyMemoTitle: "Weekly Memo",
-		weeklyMemoNotesLabel: "Notes",
+		weeklyMemoTitle: "DailyWorkLog Weekly",
+		weeklyMemoNotesLabel: "Daily Diary",
 		weeklyMemoPrevWeek: "Previous week",
 		weeklyMemoNextWeek: "Next week",
 		weeklyMemoBtnPrev: "‹ Prev",
@@ -229,16 +229,16 @@ export const STRINGS: Record<MarkerLanguage, Record<UIStringKey, string>> = {
 		weeklyMemoThisWeek: "This week",
 		weeklyMemoNoNotes: "No diary notes recorded this week.",
 		weeklyMemoOpenNoteTooltip: "Open daily note",
-		weeklyMemoNoNoteTooltip: "No daily note for this date",
+		weeklyMemoNoNoteTooltip: "Create and open daily note",
 	},
 
 	ko: {
 		ribbonOpenSidebar: "DailyWorkLog 열기",
-		ribbonOpenDashboard: "DailyWorkLog 일과 인사이트 열기",
-		ribbonOpenWeeklyMemo: "DailyWorkLog 주간 메모 열기",
+		ribbonOpenDashboard: "DailyWorkLog 통계",
+		ribbonOpenWeeklyMemo: "DailyWorkLog 주간",
 		commandOpenSidebar: "사이드바 열기",
-		commandOpenDashboard: "일과 인사이트 열기",
-		commandOpenWeeklyMemo: "주간 메모 열기",
+		commandOpenDashboard: "DailyWorkLog 통계",
+		commandOpenWeeklyMemo: "DailyWorkLog 주간",
 		todoPlaceholder: "새로운 할 일 추가... (Enter)",
 		modalAddTitle: "무엇을 했나요?",
 		modalEditTitle: "일과 수정",
@@ -268,7 +268,7 @@ export const STRINGS: Record<MarkerLanguage, Record<UIStringKey, string>> = {
 		invalidTimeFormat: "시간 형식이 올바르지 않습니다. (예: 09:00)",
 		multilineContinuationError:
 			"2번째 줄부터는 시간 범위(예: 09:00 - 10:00)나 체크박스(예: - [ ]) 형식으로 시작할 수 없습니다. 문구를 조금 바꿔주세요.",
-		dashboardTitle: "일과 인사이트",
+		dashboardTitle: "DailyWorkLog 통계",
 
 		btnRefresh: "새로고침",
 		statTotalNotes: "총 노트 수",
@@ -332,8 +332,8 @@ export const STRINGS: Record<MarkerLanguage, Record<UIStringKey, string>> = {
 		categoryDistTitle: "카테고리별 기록 시간 분포",
 		periodSummaryTitle: "기간 요약",
 		activityNotesTitle: "최근 일간 노트 작업 내역",
-		weeklyMemoTitle: "주간 메모",
-		weeklyMemoNotesLabel: "Notes",
+		weeklyMemoTitle: "DailyWorkLog 주간",
+		weeklyMemoNotesLabel: "Daily Diary",
 		weeklyMemoPrevWeek: "이전 주",
 		weeklyMemoNextWeek: "다음 주",
 		weeklyMemoBtnPrev: "‹ 이전",
@@ -341,7 +341,7 @@ export const STRINGS: Record<MarkerLanguage, Record<UIStringKey, string>> = {
 		weeklyMemoThisWeek: "이번 주",
 		weeklyMemoNoNotes: "이번 주에 작성된 다이어리가 없습니다.",
 		weeklyMemoOpenNoteTooltip: "데일리 노트 열기",
-		weeklyMemoNoNoteTooltip: "이 날짜의 데일리 노트가 없습니다",
+		weeklyMemoNoNoteTooltip: "데일리 노트 생성 및 열기",
 	},
 };
 

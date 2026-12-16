@@ -1005,6 +1005,8 @@
 /* Weekly Memo Dashboard — planner-style weekly spread (uses Obsidian theme variables) */
 
 .dwl-weekly-view {
+	--dwl-weekly-sat-color: #2563eb;
+	--dwl-weekly-sun-color: #c00000;
 	padding: 1.25rem 1.5rem 2.5rem;
 	max-width: 1280px;
 	margin: 0 auto;
@@ -1013,6 +1015,10 @@
 	gap: 1rem;
 	color: var(--text-normal);
 	box-sizing: border-box;
+}
+
+.theme-dark .dwl-weekly-view {
+	--dwl-weekly-sat-color: #60a5fa;
 }
 
 .dwl-weekly-header {
@@ -1159,14 +1165,12 @@
 	color: var(--text-faint);
 }
 
-.dwl-weekly-mini-weekday.is-sun,
-.dwl-weekly-mini-day.is-sun {
-	color: var(--text-error);
+.dwl-weekly-mini-weekday.is-sat {
+	color: var(--dwl-weekly-sat-color);
 }
 
-.dwl-weekly-mini-weekday.is-sat,
-.dwl-weekly-mini-day.is-sat {
-	color: var(--text-muted);
+.dwl-weekly-mini-weekday.is-sun {
+	color: var(--dwl-weekly-sun-color);
 }
 
 .dwl-weekly-mini-row {
@@ -1193,6 +1197,14 @@
 	color: var(--text-normal);
 	cursor: pointer;
 	border-radius: 2px;
+}
+
+.dwl-weekly-mini-day.dwl-weekly-mini-day.is-sat {
+	color: var(--dwl-weekly-sat-color);
+}
+
+.dwl-weekly-mini-day.dwl-weekly-mini-day.is-sun {
+	color: var(--dwl-weekly-sun-color);
 }
 
 .dwl-weekly-mini-day.dwl-weekly-mini-day:hover {
@@ -1280,13 +1292,18 @@
 	white-space: nowrap;
 }
 
-.dwl-weekly-day-col.is-sun .dwl-weekly-day-num,
-.dwl-weekly-day-col.is-sun .dwl-weekly-day-weekday {
-	color: var(--text-error);
-}
-
 .dwl-weekly-day-col.is-today .dwl-weekly-day-num {
 	color: var(--interactive-accent);
+}
+
+.dwl-weekly-day-col.is-sat .dwl-weekly-day-num,
+.dwl-weekly-day-col.is-sat .dwl-weekly-day-weekday {
+	color: var(--dwl-weekly-sat-color);
+}
+
+.dwl-weekly-day-col.is-sun .dwl-weekly-day-num,
+.dwl-weekly-day-col.is-sun .dwl-weekly-day-weekday {
+	color: var(--dwl-weekly-sun-color);
 }
 
 .dwl-weekly-week-badge {
@@ -1336,25 +1353,37 @@
 	color: var(--text-faint);
 }
 
-/* Bottom full-width Notes grid area (Diary entries) */
+/* Bottom 2-column Daily Diary area: left title column (aligned with month col) + right content column (aligned with 7 days) */
 
 .dwl-weekly-notes-area {
-	position: relative;
+	display: grid;
+	grid-template-columns: 168px 1fr;
 	min-height: 440px;
+	background-color: var(--background-primary);
+}
+
+.dwl-weekly-notes-sidebar {
+	padding: 0.85rem 0.65rem;
+	border-right: 1px solid var(--background-modifier-border);
+	background: var(--background-secondary);
+}
+
+.dwl-weekly-notes-label {
+	font-size: 0.78rem;
+	font-weight: 700;
+	letter-spacing: 0.03em;
+	color: var(--text-muted);
+}
+
+.dwl-weekly-notes-content {
 	padding: 0.85rem 1.25rem 1.5rem;
 	background-color: var(--background-primary);
+	/* Grid paper background — temporarily disabled; uncomment to restore
 	background-image:
 		linear-gradient(to right, color-mix(in srgb, var(--background-modifier-border) 38%, transparent) 1px, transparent 1px),
 		linear-gradient(to bottom, color-mix(in srgb, var(--background-modifier-border) 38%, transparent) 1px, transparent 1px);
 	background-size: 20px 20px;
-}
-
-.dwl-weekly-notes-label {
-	font-size: 0.72rem;
-	font-weight: 600;
-	letter-spacing: 0.04em;
-	color: var(--text-faint);
-	margin-bottom: 0.85rem;
+	*/
 }
 
 .dwl-weekly-notes-empty {

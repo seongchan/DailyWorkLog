@@ -1,6 +1,6 @@
-import { ItemView, TFile, type WorkspaceLeaf } from "obsidian";
+import { ItemView, TFile, type Vault, type WorkspaceLeaf } from "obsidian";
 import type DailyWorkLogPlugin from "./main";
-import { formatDateBasename, formatNoteFilePath, isSameDate } from "./dailyNote";
+import { buildSkeletonContent, formatDateBasename, formatNoteFilePath, isSameDate } from "./dailyNote";
 import { t } from "./i18n";
 import {
 	extractJournalBlock,
@@ -286,22 +286,15 @@ export class WeeklyMemoView extends ItemView {
 		const headerRow = col.createDiv({ cls: "dwl-weekly-day-header-row" });
 
 		const dateHeader = headerRow.createEl("button", {
-			cls: "dwl-weekly-day-header",
+			cls: "dwl-weekly-day-header is-clickable",
 			attr: {
 				type: "button",
 				title: day.file ? t("weeklyMemoOpenNoteTooltip", language) : t("weeklyMemoNoNoteTooltip", language),
 			},
 		});
-		if (day.file) {
-			dateHeader.addClass("is-clickable");
-			dateHeader.addEventListener("click", () => {
-				if (day.file) {
-					void this.app.workspace.openLinkText(day.file.path, "", false);
-				}
-			});
-		} else {
-			dateHeader.disabled = true;
-		}
+		dateHeader.addEventListener("click", () => {
+			void this.openOrCreateDailyNote(day.date, language);
+		});
 
 		dateHeader.createSpan({ cls: "dwl-weekly-day-num", text: String(day.date.getDate()) });
 		const weekdayLabel =
@@ -341,7 +334,13 @@ export class WeeklyMemoView extends ItemView {
 
 	private renderNotesArea(container: HTMLElement, daysData: WeeklyDayData[], language: MarkerLanguage): void {
 		const notesArea = container.createDiv({ cls: "dwl-weekly-notes-area" });
-		notesArea.createDiv({ cls: "dwl-weekly-notes-label", text: t("weeklyMemoNotesLabel", language) });
+
+		// Left column aligned under the month/mini-calendar column
+		const sidebar = notesArea.createDiv({ cls: "dwl-weekly-notes-sidebar" });
+		sidebar.createDiv({ cls: "dwl-weekly-notes-label", text: t("weeklyMemoNotesLabel", language) });
+
+		// Right column aligned under the 7 weekly day columns
+		const contentCol = notesArea.createDiv({ cls: "dwl-weekly-notes-content" });
 
 		const allEntries: Array<{ day: WeeklyDayData; entry: DiaryEntry }> = [];
 		for (const day of daysData) {
@@ -351,11 +350,11 @@ export class WeeklyMemoView extends ItemView {
 		}
 
 		if (allEntries.length === 0) {
-			notesArea.createDiv({ cls: "dwl-weekly-notes-empty", text: t("weeklyMemoNoNotes", language) });
+			contentCol.createDiv({ cls: "dwl-weekly-notes-empty", text: t("weeklyMemoNoNotes", language) });
 			return;
 		}
 
-		const list = notesArea.createDiv({ cls: "dwl-weekly-notes-list" });
+		const list = contentCol.createDiv({ cls: "dwl-weekly-notes-list" });
 		for (const { day, entry } of allEntries) {
 			const entryEl = list.createDiv({ cls: "dwl-weekly-note-entry" });
 			const dateTag = formatDiaryDateTag(day.date);
@@ -391,6 +390,29 @@ export class WeeklyMemoView extends ItemView {
 	}
 
 	/**
+	 * Opens the daily note for `date`, creating it (and any missing parent
+	 * folders for `dailyNoteFolder` / nested `dateFormat`) with the standard
+	 * skeleton headings first if it does not exist yet — matching the sidebar's
+	 * "Today" button behavior.
+	 */
+	private async openOrCreateDailyNote(date: Date, language: MarkerLanguage): Promise<void> {
+		const filePath = formatNoteFilePath(date, this.plugin.settings.dailyNoteFolder, this.plugin.settings.dateFormat);
+		let file = this.app.vault.getAbstractFileByPath(filePath);
+
+		if (!(file instanceof TFile)) {
+			const lastSlash = filePath.lastIndexOf("/");
+			if (lastSlash !== -1) {
+				await ensureFolderPath(this.app.vault, filePath.slice(0, lastSlash));
+			}
+			file = await this.app.vault.create(filePath, buildSkeletonContent(language));
+		}
+
+		if (file instanceof TFile) {
+			await this.app.workspace.openLinkText(file.path, "", false);
+		}
+	}
+
+	/**
 	 * Safely toggles a To-Do checkbox in its source daily note using the
 	 * re-read -> range-validate -> writeFile -> refresh pipeline (AGENTS.md §1.5,
 	 * design.md §7).
@@ -405,5 +427,16 @@ export class WeeklyMemoView extends ItemView {
 		const newLine = lines[item.line].replace(/\[[ xX]\]/, checked ? "[x]" : "[ ]");
 		await this.plugin.writeFile(file, replaceLineAt(content, item.line, newLine));
 		this.plugin.refreshViews();
+	}
+}
+
+async function ensureFolderPath(vault: Vault, folderPath: string): Promise<void> {
+	const segments = folderPath.split("/").filter(Boolean);
+	let current = "";
+	for (const segment of segments) {
+		current = current ? `${current}/${segment}` : segment;
+		if (!vault.getAbstractFileByPath(current)) {
+			await vault.createFolder(current);
+		}
 	}
 }
