@@ -122,11 +122,11 @@ export type UIStringKey =
 export const STRINGS: Record<MarkerLanguage, Record<UIStringKey, string>> = {
 	en: {
 		ribbonOpenSidebar: "Open DailyWorkLog",
-		ribbonOpenDashboard: "DailyWorkLog Stats",
-		ribbonOpenWeeklyMemo: "DailyWorkLog Weekly",
-		commandOpenSidebar: "Open sidebar",
-		commandOpenDashboard: "DailyWorkLog Stats",
-		commandOpenWeeklyMemo: "DailyWorkLog Weekly",
+		ribbonOpenDashboard: "Open DailyWorkLog Stats",
+		ribbonOpenWeeklyMemo: "Open DailyWorkLog Weekly",
+		commandOpenSidebar: "Open DailyWorkLog",
+		commandOpenDashboard: "Open DailyWorkLog Stats",
+		commandOpenWeeklyMemo: "Open DailyWorkLog Weekly",
 		todoPlaceholder: "Add a new to-do... (Enter)",
 		modalAddTitle: "What did you do?",
 		modalEditTitle: "Edit Daily Activity",
@@ -234,11 +234,11 @@ export const STRINGS: Record<MarkerLanguage, Record<UIStringKey, string>> = {
 
 	ko: {
 		ribbonOpenSidebar: "DailyWorkLog 열기",
-		ribbonOpenDashboard: "DailyWorkLog 통계",
-		ribbonOpenWeeklyMemo: "DailyWorkLog 주간",
-		commandOpenSidebar: "사이드바 열기",
-		commandOpenDashboard: "DailyWorkLog 통계",
-		commandOpenWeeklyMemo: "DailyWorkLog 주간",
+		ribbonOpenDashboard: "DailyWorkLog 통계 열기",
+		ribbonOpenWeeklyMemo: "DailyWorkLog 주간 열기",
+		commandOpenSidebar: "DailyWorkLog 열기",
+		commandOpenDashboard: "DailyWorkLog 통계 열기",
+		commandOpenWeeklyMemo: "DailyWorkLog 주간 열기",
 		todoPlaceholder: "새로운 할 일 추가... (Enter)",
 		modalAddTitle: "무엇을 했나요?",
 		modalEditTitle: "일과 수정",
