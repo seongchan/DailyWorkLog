@@ -16,6 +16,7 @@ An Obsidian plugin that visualizes daily time tracking (Events) and To-Do lists 
 - **Automatic UI language detection**: picked up from Obsidian's own language on first run, overridable in settings.
 - **Two independent themes**: a Light/Dark toggle just for the sidebar (separate from Obsidian's own theme, popups always follow the system theme), and Work Insights that follows Obsidian's theme automatically.
 - **Work Insights**: a vault summary — total notes in configured folder, current streak, time window filtering (7d/30d/90d/All), To-Do completion rate, total event time and daily average, category time breakdown visualization (Multi-Segment Progress Bar), and recent note activity history.
+- **Weekly Dashboard (`DailyWorkLog Weekly`)**: a weekly planner view — a mini month calendar on the left to jump to any week, 7 Mon–Sun To-Do columns (inline checkbox toggling, click past/today date headers to open or create notes, future dates disabled), and a full-width 1-column **Diary** section with a grid paper background displaying the week's diary entries.
 
 ## Note Format
 
@@ -78,6 +79,7 @@ For active development, use `npm run dev` instead — it rebuilds automatically 
 ### From the sidebar
 
 - **Work Insights**: click the ribbon icon (gauge), or run **"Open Work Insights"** from the Command Palette. Opens as a normal tab in the main workspace.
+- **Weekly Dashboard**: click the ribbon icon (calendar-days), or run **"DailyWorkLog Weekly"** from the Command Palette. Opens as a normal tab in the main workspace.
 - **Sidebar**: click the ribbon icon (calendar-clock), or run **"Open sidebar"** from the Command Palette (`Cmd/Ctrl+P`). You can assign either a hotkey in **Settings → Hotkeys**.
 - Drag across the grid to log a new time block; click an existing block to edit or delete it.
 - Use the **Today** button in the sidebar header to open (or create) today's note; **Print** exports the current day as a printable HTML file.
@@ -145,6 +147,14 @@ npm run build   # type-check (tsc) + production build
 ```
 
 ## Changelog
+
+### 0.6.0 (2026-12-17)
+
+- **Added Weekly Dashboard (`DailyWorkLog Weekly`)**:
+  - **Top Weekly Planner**: includes a left mini month calendar (click any date to jump to its week) and 7 Mon–Sun To-Do columns with inline checkbox toggling and a `WEEK nn` badge.
+  - **Quick Daily Note Access**: click any past or today date header to open or create its daily note; future date headers are disabled.
+  - **Bottom 1-Column Diary Area**: displays all `# Diary` / `# 다이어리` entries for the week in a full-width single column over a grid paper background (click an entry to open its source note).
+  - **Week Navigation Toolbar**: supports previous week, this week, next week, and manual refresh.
 
 ### 0.5.3 (2026-11-09)
 

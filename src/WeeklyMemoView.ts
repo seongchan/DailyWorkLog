@@ -219,8 +219,9 @@ export class WeeklyMemoView extends ItemView {
 		language: MarkerLanguage
 	): void {
 		const col = container.createDiv({ cls: "dwl-weekly-cal-col" });
+		const calInner = col.createDiv({ cls: "dwl-weekly-cal-inner" });
 
-		const monthHeader = col.createDiv({ cls: "dwl-weekly-month-header" });
+		const monthHeader = calInner.createDiv({ cls: "dwl-weekly-month-header" });
 		monthHeader.createSpan({
 			cls: "dwl-weekly-month-num",
 			text: String(anchorDate.getMonth() + 1),
@@ -235,7 +236,7 @@ export class WeeklyMemoView extends ItemView {
 			text: String(anchorDate.getFullYear()),
 		});
 
-		const cal = col.createDiv({ cls: "dwl-weekly-mini-cal" });
+		const cal = calInner.createDiv({ cls: "dwl-weekly-mini-cal" });
 
 		const weekdayRow = cal.createDiv({ cls: "dwl-weekly-mini-weekdays" });
 		MINI_CAL_WEEKDAYS[language].forEach((label, idx) => {
@@ -285,16 +286,25 @@ export class WeeklyMemoView extends ItemView {
 
 		const headerRow = col.createDiv({ cls: "dwl-weekly-day-header-row" });
 
+		const todayEnd = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+		const isFuture = day.date.getTime() > todayEnd.getTime();
+
 		const dateHeader = headerRow.createEl("button", {
-			cls: "dwl-weekly-day-header is-clickable",
+			cls: isFuture ? "dwl-weekly-day-header" : "dwl-weekly-day-header is-clickable",
 			attr: {
 				type: "button",
-				title: day.file ? t("weeklyMemoOpenNoteTooltip", language) : t("weeklyMemoNoNoteTooltip", language),
+				...(isFuture
+					? {}
+					: { title: day.file ? t("weeklyMemoOpenNoteTooltip", language) : t("weeklyMemoNoNoteTooltip", language) }),
 			},
 		});
-		dateHeader.addEventListener("click", () => {
-			void this.openOrCreateDailyNote(day.date, language);
-		});
+		if (isFuture) {
+			dateHeader.disabled = true;
+		} else {
+			dateHeader.addEventListener("click", () => {
+				void this.openOrCreateDailyNote(day.date, language);
+			});
+		}
 
 		dateHeader.createSpan({ cls: "dwl-weekly-day-num", text: String(day.date.getDate()) });
 		const weekdayLabel =
@@ -335,11 +345,9 @@ export class WeeklyMemoView extends ItemView {
 	private renderNotesArea(container: HTMLElement, daysData: WeeklyDayData[], language: MarkerLanguage): void {
 		const notesArea = container.createDiv({ cls: "dwl-weekly-notes-area" });
 
-		// Left column aligned under the month/mini-calendar column
-		const sidebar = notesArea.createDiv({ cls: "dwl-weekly-notes-sidebar" });
-		sidebar.createDiv({ cls: "dwl-weekly-notes-label", text: t("weeklyMemoNotesLabel", language) });
+		const header = notesArea.createDiv({ cls: "dwl-weekly-notes-header" });
+		header.createDiv({ cls: "dwl-weekly-notes-label", text: t("weeklyMemoNotesLabel", language) });
 
-		// Right column aligned under the 7 weekly day columns
 		const contentCol = notesArea.createDiv({ cls: "dwl-weekly-notes-content" });
 
 		const allEntries: Array<{ day: WeeklyDayData; entry: DiaryEntry }> = [];

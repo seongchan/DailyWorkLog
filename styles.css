@@ -1040,7 +1040,7 @@
 
 .dwl-weekly-title {
 	margin: 0;
-	font-size: 1.4rem;
+	font-size: 1.5rem;
 	font-weight: 700;
 	letter-spacing: -0.01em;
 	color: var(--text-normal);
@@ -1080,7 +1080,7 @@
 }
 
 .dwl-weekly-sheet {
-	min-width: 920px;
+	min-width: 1092px;
 	background: var(--background-primary);
 	border: 1px solid var(--background-modifier-border);
 	border-radius: var(--radius-m);
@@ -1093,15 +1093,22 @@
 
 .dwl-weekly-top {
 	display: grid;
-	grid-template-columns: 168px repeat(7, minmax(105px, 1fr));
+	grid-template-columns: 168px repeat(7, minmax(132px, 1fr));
 	border-bottom: 1px solid var(--background-modifier-border);
 	background: var(--background-primary);
 }
 
 .dwl-weekly-cal-col {
-	padding: 0.75rem 0.65rem 0.65rem;
 	border-right: 1px solid var(--background-modifier-border);
+	background: var(--background-primary);
+	display: flex;
+	flex-direction: column;
+}
+
+.dwl-weekly-cal-inner {
+	padding: 0.75rem 0.65rem 0.65rem;
 	background: var(--background-secondary);
+	border-bottom: 1px solid var(--background-modifier-border);
 	display: flex;
 	flex-direction: column;
 	gap: 0.45rem;
@@ -1312,6 +1319,7 @@
 	letter-spacing: 0.05em;
 	color: var(--text-faint);
 	white-space: nowrap;
+	flex-shrink: 0;
 }
 
 .dwl-weekly-day-todos {
@@ -1353,19 +1361,21 @@
 	color: var(--text-faint);
 }
 
-/* Bottom 2-column Daily Diary area: left title column (aligned with month col) + right content column (aligned with 7 days) */
+/* Bottom 1-column Diary area */
 
 .dwl-weekly-notes-area {
-	display: grid;
-	grid-template-columns: 168px 1fr;
+	display: flex;
+	flex-direction: column;
 	min-height: 440px;
 	background-color: var(--background-primary);
+	background-image:
+		linear-gradient(to right, color-mix(in srgb, var(--background-modifier-border) 38%, transparent) 1px, transparent 1px),
+		linear-gradient(to bottom, color-mix(in srgb, var(--background-modifier-border) 38%, transparent) 1px, transparent 1px);
+	background-size: 20px 20px;
 }
 
-.dwl-weekly-notes-sidebar {
-	padding: 0.85rem 0.65rem;
-	border-right: 1px solid var(--background-modifier-border);
-	background: var(--background-secondary);
+.dwl-weekly-notes-header {
+	padding: 0.85rem 1.25rem 0.35rem;
 }
 
 .dwl-weekly-notes-label {
@@ -1376,14 +1386,8 @@
 }
 
 .dwl-weekly-notes-content {
-	padding: 0.85rem 1.25rem 1.5rem;
-	background-color: var(--background-primary);
-	/* Grid paper background — temporarily disabled; uncomment to restore
-	background-image:
-		linear-gradient(to right, color-mix(in srgb, var(--background-modifier-border) 38%, transparent) 1px, transparent 1px),
-		linear-gradient(to bottom, color-mix(in srgb, var(--background-modifier-border) 38%, transparent) 1px, transparent 1px);
-	background-size: 20px 20px;
-	*/
+	flex: 1;
+	padding: 0.5rem 1.25rem 1.5rem;
 }
 
 .dwl-weekly-notes-empty {
