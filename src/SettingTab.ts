@@ -191,6 +191,17 @@ export class DailyWorkLogSettingTab extends PluginSettingTab {
 					})
 			);
 
+		new Setting(containerEl)
+			.setName(t("settingEditorCheckboxesName", lang))
+			.setDesc(t("settingEditorCheckboxesDesc", lang))
+			.addToggle((toggle) =>
+				toggle.setValue(this.plugin.settings.enableEditorCheckboxes).onChange(async (value) => {
+					this.plugin.settings.enableEditorCheckboxes = value;
+					await this.plugin.saveSettings();
+					this.plugin.syncEditorCheckboxMode();
+				})
+			);
+
 		this.renderCategorySection(containerEl, lang);
 	}
 

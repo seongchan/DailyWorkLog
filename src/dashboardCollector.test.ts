@@ -66,8 +66,9 @@ describe("computeDashboardStats", () => {
 						{ line: 1, lineCount: 1, start: "11:00", end: "12:00", category: "Study", description: "study task" },
 					],
 					todos: [
-						{ line: 2, lineCount: 1, checked: true, text: "a" },
-						{ line: 3, lineCount: 1, checked: false, text: "b" },
+						{ line: 2, lineCount: 1, status: "done", checked: true, text: "a" },
+						{ line: 3, lineCount: 1, status: "todo", checked: false, text: "b" },
+						{ line: 4, lineCount: 1, status: "canceled", checked: false, text: "c" },
 					],
 				} satisfies ParsedDailyNote,
 			},
@@ -79,7 +80,7 @@ describe("computeDashboardStats", () => {
 		];
 
 		const stats = computeDashboardStats(dates, recentParsed, today, customCategories);
-		expect(stats.recentTodoTotal).toBe(2);
+		expect(stats.recentTodoTotal).toBe(3);
 		expect(stats.recentTodoCompleted).toBe(1);
 		expect(stats.recentEventMinutes).toBe(150); // 90m + 60m
 		expect(stats.avgEventMinutesPerDay).toBe(150);
@@ -100,7 +101,7 @@ describe("computeDashboardStats", () => {
 
 		expect(stats.recentNotesSummary).toHaveLength(1);
 		expect(stats.recentNotesSummary[0].topCategory).toBe("Work");
-		expect(stats.recentNotesSummary[0].todoTotal).toBe(2);
+		expect(stats.recentNotesSummary[0].todoTotal).toBe(3);
 	});
 
 	it("folds a category no longer present in settings into uncategorized, rather than dropping its minutes", () => {

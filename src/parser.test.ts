@@ -1,15 +1,20 @@
 import { describe, expect, it } from "vitest";
 import {
 	appendLineToBlock,
+	CYCLE_TODO_STATUSES,
+	cycleTodoStatusInLine,
 	extractJournalBlock,
+	getNextTodoStatus,
 	isTopLevelOrMarker,
 	parseDailyNote,
 	parseTimeline,
 	parseTodo,
+	parseTodoStatusFromSymbol,
 	removeLineAt,
 	removeLineRangeAt,
 	replaceLineAt,
 	replaceLineRangeAt,
+	replaceTodoStatusInLine,
 	splitBlocksByMarker,
 	stripFrontmatter,
 	stripHtml,
@@ -193,14 +198,85 @@ describe("parseTimeline", () => {
 });
 
 describe("parseTodo", () => {
-	it("extracts checked state, text and line index, tracking duplicates separately", () => {
+	it("extracts checked state, status, text and line index, tracking duplicates separately", () => {
 		const lines = ["- [x] Ship plan", "- [ ] Ship plan", "- [ ] Ship plan"];
 		const items = parseTodo(lines, { start: 0, end: 2 });
 		expect(items).toEqual([
-			{ line: 0, lineCount: 1, checked: true, text: "Ship plan" },
-			{ line: 1, lineCount: 1, checked: false, text: "Ship plan" },
-			{ line: 2, lineCount: 1, checked: false, text: "Ship plan" },
+			{ line: 0, lineCount: 1, status: "done", checked: true, text: "Ship plan" },
+			{ line: 1, lineCount: 1, status: "todo", checked: false, text: "Ship plan" },
+			{ line: 2, lineCount: 1, status: "todo", checked: false, text: "Ship plan" },
 		]);
+	});
+
+	it("parses all 5 enabled Things Basic checkbox statuses and treats only done ([x]/[X]) as checked", () => {
+		const lines = [
+			"- [ ] To-do task",
+			"- [/] In progress task",
+			"- [x] Done lowercase",
+			"- [X] Done uppercase",
+			"- [-] Canceled task",
+			"- [>] Forwarded task",
+		];
+		const items = parseTodo(lines, { start: 0, end: lines.length - 1 });
+		expect(items).toEqual([
+			{ line: 0, lineCount: 1, status: "todo", checked: false, text: "To-do task" },
+			{ line: 1, lineCount: 1, status: "incomplete", checked: false, text: "In progress task" },
+			{ line: 2, lineCount: 1, status: "done", checked: true, text: "Done lowercase" },
+			{ line: 3, lineCount: 1, status: "done", checked: true, text: "Done uppercase" },
+			{ line: 4, lineCount: 1, status: "canceled", checked: false, text: "Canceled task" },
+			{ line: 5, lineCount: 1, status: "forwarded", checked: false, text: "Forwarded task" },
+		]);
+	});
+
+	it("does not absorb excluded/Extra checkboxes (e.g. - [<], - [!], - [?]) as continuation lines", () => {
+		const lines = ["- [ ] Normal task", "- [<] Excluded scheduling", "- [!] Important extra", "- [?] Question extra", "- [x] Done task"];
+		const items = parseTodo(lines, { start: 0, end: 4 });
+		expect(items).toEqual([
+			{ line: 0, lineCount: 1, status: "todo", checked: false, text: "Normal task" },
+			{ line: 4, lineCount: 1, status: "done", checked: true, text: "Done task" },
+		]);
+	});
+});
+
+describe("Things Basic todo status cycling helpers", () => {
+	it("cycles in Things Basic 5-state order and wraps from forwarded back to todo", () => {
+		expect(CYCLE_TODO_STATUSES).toEqual(["todo", "incomplete", "done", "canceled", "forwarded"]);
+		expect(getNextTodoStatus("todo")).toBe("incomplete");
+		expect(getNextTodoStatus("incomplete")).toBe("done");
+		expect(getNextTodoStatus("done")).toBe("canceled");
+		expect(getNextTodoStatus("canceled")).toBe("forwarded");
+		expect(getNextTodoStatus("forwarded")).toBe("todo");
+	});
+
+	it("maps recognized symbols and rejects excluded/unknown ones", () => {
+		expect(parseTodoStatusFromSymbol(" ")).toBe("todo");
+		expect(parseTodoStatusFromSymbol("/")).toBe("incomplete");
+		expect(parseTodoStatusFromSymbol("x")).toBe("done");
+		expect(parseTodoStatusFromSymbol("X")).toBe("done");
+		expect(parseTodoStatusFromSymbol("-")).toBe("canceled");
+		expect(parseTodoStatusFromSymbol(">")).toBe("forwarded");
+		expect(parseTodoStatusFromSymbol("<")).toBeNull();
+		expect(parseTodoStatusFromSymbol("!")).toBeNull();
+	});
+
+	it("replaceTodoStatusInLine updates only the leading checkbox token, preserving brackets in text", () => {
+		expect(replaceTodoStatusInLine("- [ ] check [x] inside text", "incomplete")).toBe("- [/] check [x] inside text");
+		expect(replaceTodoStatusInLine("  - [X] indented [ ] item", "canceled")).toBe("  - [-] indented [ ] item");
+		expect(replaceTodoStatusInLine("* [-] star bullet", "forwarded")).toBe("* [>] star bullet");
+		expect(replaceTodoStatusInLine("plain line [ ]", "done")).toBe("plain line [ ]");
+	});
+
+	it("cycleTodoStatusInLine advances Basic checkboxes and returns null for non-Basic lines", () => {
+		expect(cycleTodoStatusInLine("- [ ] task")).toBe("- [/] task");
+		expect(cycleTodoStatusInLine("- [/] task")).toBe("- [x] task");
+		expect(cycleTodoStatusInLine("- [x] task")).toBe("- [-] task");
+		expect(cycleTodoStatusInLine("- [X] task")).toBe("- [-] task");
+		expect(cycleTodoStatusInLine("- [-] task")).toBe("- [>] task");
+		expect(cycleTodoStatusInLine("- [>] task")).toBe("- [ ] task");
+		expect(cycleTodoStatusInLine("  + [/] indented task")).toBe("  + [x] indented task");
+		expect(cycleTodoStatusInLine("- [<] excluded scheduling")).toBeNull();
+		expect(cycleTodoStatusInLine("- [!] extra task")).toBeNull();
+		expect(cycleTodoStatusInLine("just text")).toBeNull();
 	});
 });
 
@@ -239,7 +315,9 @@ describe("continuation lines (AGENTS.md 1.4.2)", () => {
 	it("parseTodo absorbs non-matching lines into the preceding item's text and tracks lineCount", () => {
 		const lines = ["- [ ] ship the release", "handles the rollback plan too"];
 		const items = parseTodo(lines, { start: 0, end: 1 });
-		expect(items).toEqual([{ line: 0, lineCount: 2, checked: false, text: "ship the release\nhandles the rollback plan too" }]);
+		expect(items).toEqual([
+			{ line: 0, lineCount: 2, status: "todo", checked: false, text: "ship the release\nhandles the rollback plan too" },
+		]);
 	});
 
 	it("preserves a continuation line's raw leading whitespace verbatim (round-trip fidelity)", () => {
@@ -284,7 +362,7 @@ describe("continuation lines (AGENTS.md 1.4.2)", () => {
 	it("stops absorption at a marker line", () => {
 		const lines = ["- [ ] task", "# Diary", "not a note on the task above"];
 		const items = parseTodo(lines, { start: 0, end: 2 });
-		expect(items).toEqual([{ line: 0, lineCount: 1, checked: false, text: "task" }]);
+		expect(items).toEqual([{ line: 0, lineCount: 1, status: "todo", checked: false, text: "task" }]);
 	});
 
 	it("does not attach a leading orphan line (no preceding item yet) to anything", () => {
@@ -326,7 +404,9 @@ describe("continuation lines (AGENTS.md 1.4.2)", () => {
 	it("applies the same double-blank-line rule to To-Do continuation text", () => {
 		const lines = ["- [ ] ship it", "rollback plan documented", "", "", "unrelated note elsewhere in the file"];
 		const items = parseTodo(lines, { start: 0, end: 4 });
-		expect(items).toEqual([{ line: 0, lineCount: 3, checked: false, text: "ship it\nrollback plan documented" }]);
+		expect(items).toEqual([
+			{ line: 0, lineCount: 3, status: "todo", checked: false, text: "ship it\nrollback plan documented" },
+		]);
 	});
 
 	it("legacy mode: a foreign-type line resets the continuation chain so a note isn't duplicated onto the wrong item", () => {
@@ -336,7 +416,9 @@ describe("continuation lines (AGENTS.md 1.4.2)", () => {
 		const content = ["- 9:00 - 10:00 work", "- [ ] task", "note for the task"].join("\n");
 		const result = parseDailyNote(content);
 		expect(result.timeline).toEqual([{ line: 0, lineCount: 1, start: "9:00", end: "10:00", category: undefined, description: "work" }]);
-		expect(result.todos).toEqual([{ line: 1, lineCount: 2, checked: false, text: "task\nnote for the task" }]);
+		expect(result.todos).toEqual([
+			{ line: 1, lineCount: 2, status: "todo", checked: false, text: "task\nnote for the task" },
+		]);
 	});
 });
 
@@ -355,8 +437,8 @@ describe("parseDailyNote (full pipeline)", () => {
 		const result = parseDailyNote(content);
 		expect(result.timeline).toEqual([{ line: 1, lineCount: 1, start: "9:00", end: "10:30", description: "회의" }]);
 		expect(result.todos).toEqual([
-			{ line: 3, lineCount: 1, checked: true, text: "완료된 작업" },
-			{ line: 4, lineCount: 1, checked: false, text: "남은 작업" },
+			{ line: 3, lineCount: 1, status: "done", checked: true, text: "완료된 작업" },
+			{ line: 4, lineCount: 1, status: "todo", checked: false, text: "남은 작업" },
 		]);
 	});
 
@@ -372,7 +454,7 @@ describe("parseDailyNote (full pipeline)", () => {
 
 		const result = parseDailyNote(content);
 		expect(result.timeline).toEqual([{ line: 1, lineCount: 1, start: "9:00", end: "10:30", description: "회의" }]);
-		expect(result.todos).toEqual([{ line: 3, lineCount: 1, checked: true, text: "완료된 작업" }]);
+		expect(result.todos).toEqual([{ line: 3, lineCount: 1, status: "done", checked: true, text: "완료된 작업" }]);
 	});
 
 	it("falls back to legacy heuristics when no markers exist, and does not auto-insert them", () => {
@@ -386,7 +468,9 @@ describe("parseDailyNote (full pipeline)", () => {
 		const content = ["---", "tags: [work]", "---", "# _ToDo", "- [ ] task after frontmatter"].join("\n");
 
 		const result = parseDailyNote(content);
-		expect(result.todos).toEqual([{ line: 4, lineCount: 1, checked: false, text: "task after frontmatter" }]);
+		expect(result.todos).toEqual([
+			{ line: 4, lineCount: 1, status: "todo", checked: false, text: "task after frontmatter" },
+		]);
 	});
 });
 
@@ -508,21 +592,28 @@ describe("timelineRangeMatches / todoRangeMatches", () => {
 
 	it("matches a multi-line todo including its continuation lines", () => {
 		const lines = ["- [ ] ship it", "handles rollback too"];
-		const item = { line: 0, lineCount: 2, checked: false, text: "ship it\nhandles rollback too" };
+		const item = { line: 0, lineCount: 2, status: "todo" as const, checked: false, text: "ship it\nhandles rollback too" };
 		expect(todoRangeMatches(lines, item)).toBe(true);
 	});
 
 	it("rejects a todo whose checked state changed underneath the cached item", () => {
 		const lines = ["- [x] ship it", "handles rollback too"];
-		const item = { line: 0, lineCount: 2, checked: false, text: "ship it\nhandles rollback too" };
+		const item = { line: 0, lineCount: 2, status: "todo" as const, checked: false, text: "ship it\nhandles rollback too" };
+		expect(todoRangeMatches(lines, item)).toBe(false);
+	});
+
+	it("rejects a todo whose non-done status changed underneath the cached item (e.g. [ ] -> [-])", () => {
+		const lines = ["- [-] ship it", "handles rollback too"];
+		const item = { line: 0, lineCount: 2, status: "todo" as const, checked: false, text: "ship it\nhandles rollback too" };
 		expect(todoRangeMatches(lines, item)).toBe(false);
 	});
 });
 
 describe("todoLineMatches / timelineLineMatches", () => {
-	it("matches when checked state and text are unchanged", () => {
-		const item = { line: 0, lineCount: 1, checked: false, text: "task" };
+	it("matches when status, checked state and text are unchanged", () => {
+		const item = { line: 0, lineCount: 1, status: "todo" as const, checked: false, text: "task" };
 		expect(todoLineMatches("- [ ] task", item)).toBe(true);
+		expect(todoLineMatches("- [/] task", item)).toBe(false); // status changed even though checked is still false
 		expect(todoLineMatches("- [x] task", item)).toBe(false); // checked state changed
 		expect(todoLineMatches("- [ ] different", item)).toBe(false); // text changed
 		expect(todoLineMatches("# _ToDo", item)).toBe(false); // not a checkbox line at all

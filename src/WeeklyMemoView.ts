@@ -4,13 +4,16 @@ import { buildSkeletonContent, formatDateBasename, formatNoteFilePath, isSameDat
 import { t } from "./i18n";
 import {
 	extractJournalBlock,
+	getNextTodoStatus,
 	parseDailyNote,
 	replaceLineAt,
+	replaceTodoStatusInLine,
 	stripHtml,
 	todoRangeMatches,
 	type MarkerLanguage,
 	type TodoItem,
 } from "./parser";
+import { appendTodoCheckboxSvg, TODO_CHECKBOX_META } from "./todoCheckbox";
 import {
 	addDays,
 	buildMiniCalendarGrid,
@@ -320,21 +323,32 @@ export class WeeklyMemoView extends ItemView {
 		const todoList = col.createDiv({ cls: "dwl-weekly-day-todos" });
 		for (const item of day.todos) {
 			const firstLine = stripHtml(item.text.split("\n")[0]);
-			const rowEl = todoList.createEl("label", {
+			const meta = TODO_CHECKBOX_META[item.status];
+			const statusLabel = t(meta.labelKey, language);
+
+			const rowEl = todoList.createDiv({
 				cls: "dwl-weekly-todo-item",
-				attr: { title: stripHtml(item.text) },
+				attr: { title: stripHtml(item.text), "data-dwl-status": item.status },
 			});
-			if (item.checked) rowEl.addClass("is-checked");
+			if (item.status === "done") rowEl.addClass("is-checked");
+			if (item.status === "canceled") rowEl.addClass("is-canceled");
 
-			const checkbox = rowEl.createEl("input", {
+			const checkboxBtn = rowEl.createEl("button", {
 				cls: "dwl-weekly-todo-checkbox",
-				attr: { type: "checkbox" },
+				attr: {
+					type: "button",
+					role: "checkbox",
+					"aria-checked": meta.ariaChecked,
+					"aria-label": statusLabel,
+					title: statusLabel,
+					"data-dwl-status": item.status,
+				},
 			});
-			checkbox.checked = item.checked;
+			appendTodoCheckboxSvg(checkboxBtn, item.status);
 
-			checkbox.addEventListener("change", () => {
+			checkboxBtn.addEventListener("click", () => {
 				if (day.file) {
-					void this.toggleTodo(day.file, item, checkbox.checked);
+					void this.cycleTodo(day.file, item);
 				}
 			});
 
@@ -421,18 +435,19 @@ export class WeeklyMemoView extends ItemView {
 	}
 
 	/**
-	 * Safely toggles a To-Do checkbox in its source daily note using the
+	 * Safely cycles a To-Do checkbox status in its source daily note using the
 	 * re-read -> range-validate -> writeFile -> refresh pipeline (AGENTS.md §1.5,
 	 * design.md §7).
 	 */
-	private async toggleTodo(file: TFile, item: TodoItem, checked: boolean): Promise<void> {
+	private async cycleTodo(file: TFile, item: TodoItem): Promise<void> {
 		const content = await this.app.vault.read(file);
 		const lines = content.split("\n");
 		if (!todoRangeMatches(lines, item)) {
 			await this.refresh();
 			return;
 		}
-		const newLine = lines[item.line].replace(/\[[ xX]\]/, checked ? "[x]" : "[ ]");
+		const nextStatus = getNextTodoStatus(item.status);
+		const newLine = replaceTodoStatusInLine(lines[item.line], nextStatus);
 		await this.plugin.writeFile(file, replaceLineAt(content, item.line, newLine));
 		this.plugin.refreshViews();
 	}

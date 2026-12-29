@@ -15,10 +15,79 @@ export interface TimelineItem {
 	description: string;
 }
 
+export type TodoStatus = "todo" | "incomplete" | "done" | "canceled" | "forwarded";
+
+export interface TodoStatusDef {
+	status: TodoStatus;
+	/** Canonical single-character markdown token written inside `[...]`. */
+	symbol: string;
+	/** Extra characters accepted on parse and normalized to `status` (e.g. `"X"` -> `"done"`). */
+	aliases?: readonly string[];
+	/** Whether this status counts as completed in progress counts and dashboard stats. */
+	isDone: boolean;
+	/** Whether the rendered text uses strikethrough (`done` and `canceled`). */
+	isStrikethrough: boolean;
+}
+
+/**
+ * Things-theme Basic checkbox registry (single source of truth).
+ * Order matches Things' Basic sequence (`[ ]` -> `[/]` -> `[x]` -> `[-]` -> `[>]`;
+ * `[<]` scheduling is intentionally excluded).
+ */
+export const TODO_STATUS_DEFS: readonly TodoStatusDef[] = [
+	{ status: "todo", symbol: " ", isDone: false, isStrikethrough: false },
+	{ status: "incomplete", symbol: "/", isDone: false, isStrikethrough: false },
+	{ status: "done", symbol: "x", aliases: ["X"], isDone: true, isStrikethrough: true },
+	{ status: "canceled", symbol: "-", isDone: false, isStrikethrough: true },
+	{ status: "forwarded", symbol: ">", isDone: false, isStrikethrough: false },
+];
+
+/**
+ * Status order cycled on checkbox click (Things Basic default order, minus `[<]`).
+ * Kept separate from `TODO_STATUS_DEFS` so removing a status from click-cycling
+ * later doesn't break parsing of notes that already contain that symbol.
+ */
+export const CYCLE_TODO_STATUSES: readonly TodoStatus[] = [
+	"todo",
+	"incomplete",
+	"done",
+	"canceled",
+	"forwarded",
+];
+
+const STATUS_BY_SYMBOL = new Map<string, TodoStatus>();
+const DEF_BY_STATUS = new Map<TodoStatus, TodoStatusDef>();
+
+for (const def of TODO_STATUS_DEFS) {
+	DEF_BY_STATUS.set(def.status, def);
+	STATUS_BY_SYMBOL.set(def.symbol, def.status);
+	for (const alias of def.aliases ?? []) {
+		STATUS_BY_SYMBOL.set(alias, def.status);
+	}
+}
+
+export function parseTodoStatusFromSymbol(symbol: string): TodoStatus | null {
+	return STATUS_BY_SYMBOL.get(symbol) ?? null;
+}
+
+export function getTodoStatusDef(status: TodoStatus): TodoStatusDef {
+	return DEF_BY_STATUS.get(status) ?? TODO_STATUS_DEFS[0];
+}
+
+export function getNextTodoStatus(current: TodoStatus): TodoStatus {
+	if (CYCLE_TODO_STATUSES.length === 0) return current;
+	const idx = CYCLE_TODO_STATUSES.indexOf(current);
+	if (idx === -1) return CYCLE_TODO_STATUSES[0];
+	return CYCLE_TODO_STATUSES[(idx + 1) % CYCLE_TODO_STATUSES.length];
+}
+
 export interface TodoItem {
 	line: number;
 	/** Number of physical lines this item occupies, including any absorbed continuation lines (AGENTS.md 1.4.2). Always >= 1. */
 	lineCount: number;
+	/** Things Basic checkbox status parsed from `[...]`. */
+	status: TodoStatus;
+	/** True only when `status === "done"` (`[x]` / `[X]`). Kept for convenience and backward compatibility. */
 	checked: boolean;
 	text: string;
 }
@@ -52,8 +121,49 @@ export interface BlockLayout {
  * match, with group 3 `undefined` (see parseTimeline / timelineLineMatches).
  */
 export const TIME_RANGE_REGEX = /^[-*]\s*(\d{1,2}:\d{2})\s*[-~]\s*(\d{1,2}:\d{2})\s*(?:\[([^\]]*)\]\s*)?(.*)$/;
+const CHECKBOX_CHAR_CLASS = Array.from(STATUS_BY_SYMBOL.keys())
+	.map((ch) => ch.replace(/[\\\]^-]/g, "\\$&"))
+	.join("");
+
 /** Exported so callers (e.g. view.ts) can re-validate a line before mutating it in place. */
-export const CHECKBOX_REGEX = /^[-*]\s*\[([ xX])\]\s*(.*)$/;
+export const CHECKBOX_REGEX = new RegExp(`^[-*]\\s*\\[([${CHECKBOX_CHAR_CLASS}])\\]\\s*(.*)$`);
+
+/**
+ * Matches any single-character top-level markdown checkbox (including Things Extras
+ * like `- [!]` or `- [?]`, or any Basic status later removed from parsing). Used by
+ * `isTopLevelOrMarker` so unrecognized checkbox lines are never silently swallowed
+ * as continuation lines of a preceding item (AGENTS.md 1.4.2).
+ */
+const GENERIC_CHECKBOX_REGEX = /^[-*]\s*\[.\]\s*/;
+
+/**
+ * Matches a leading markdown task checkbox prefix with optional indentation
+ * (including `+` bullets) for in-place status replacement in both plugin views
+ * and Obsidian's Markdown editor.
+ */
+const CHECKBOX_PREFIX_REGEX = /^(\s*[-*+]\s*\[)([^\]]+)(\])/;
+
+/**
+ * Replaces ONLY the leading `[...]` status token of a markdown task line with
+ * `nextStatus`'s canonical symbol, leaving any bracketed text in the body untouched.
+ */
+export function replaceTodoStatusInLine(line: string, nextStatus: TodoStatus): string {
+	const symbol = getTodoStatusDef(nextStatus).symbol;
+	return line.replace(CHECKBOX_PREFIX_REGEX, `$1${symbol}$3`);
+}
+
+/**
+ * Advances a recognized Basic task line to the next status in `CYCLE_TODO_STATUSES`.
+ * Returns `null` when `line` is not a recognized Basic task (e.g. plain text or a
+ * Things Extra checkbox like `- [!]`), so callers can leave it untouched.
+ */
+export function cycleTodoStatusInLine(line: string): string | null {
+	const match = CHECKBOX_PREFIX_REGEX.exec(line);
+	if (!match) return null;
+	const current = parseTodoStatusFromSymbol(match[2]);
+	if (!current) return null;
+	return replaceTodoStatusInLine(line, getNextTodoStatus(current));
+}
 /**
  * Strict "HH:mm" validation for a single user-entered time VALUE (hours
  * 00-23, minutes 00-59) — e.g. TimelineModal's start/end inputs. This is
@@ -162,7 +272,7 @@ function matchMarker(line: string): BlockType | null {
  * losing them.
  */
 export function isTopLevelOrMarker(line: string): boolean {
-	return TIME_RANGE_REGEX.test(line) || CHECKBOX_REGEX.test(line) || matchMarker(line) !== null;
+	return TIME_RANGE_REGEX.test(line) || CHECKBOX_REGEX.test(line) || GENERIC_CHECKBOX_REGEX.test(line) || matchMarker(line) !== null;
 }
 
 /**
@@ -273,10 +383,12 @@ export function parseTodo(lines: string[], range: LineRange): TodoItem[] {
 	for (const { text, line } of linesInRange(lines, range)) {
 		const match = CHECKBOX_REGEX.exec(text);
 		if (match) {
+			const status = parseTodoStatusFromSymbol(match[1]) ?? "todo";
 			current = {
 				line,
 				lineCount: 1,
-				checked: match[1].toLowerCase() === "x",
+				status,
+				checked: getTodoStatusDef(status).isDone,
 				text: match[2].trim(),
 			};
 			items.push(current);
@@ -365,7 +477,10 @@ export function extractJournalBlock(content: string): string {
  */
 export function todoLineMatches(line: string, item: TodoItem): boolean {
 	const match = CHECKBOX_REGEX.exec(line);
-	return match !== null && (match[1].toLowerCase() === "x") === item.checked && match[2].trim() === item.text;
+	if (match === null) return false;
+	const status = parseTodoStatusFromSymbol(match[1]);
+	if (status === null) return false;
+	return status === item.status && getTodoStatusDef(status).isDone === item.checked && match[2].trim() === item.text;
 }
 
 /** Same staleness guard as `todoLineMatches`, for Timeline/Event items. */
@@ -411,6 +526,7 @@ export function todoRangeMatches(lines: string[], item: TodoItem): boolean {
 	return (
 		candidate.line === item.line &&
 		candidate.lineCount === item.lineCount &&
+		candidate.status === item.status &&
 		candidate.checked === item.checked &&
 		candidate.text === item.text
 	);

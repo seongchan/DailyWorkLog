@@ -8,11 +8,13 @@ import { TimelineModal, type EventEntryValues } from "../modals/TimelineModal";
 import type DailyWorkLogPlugin from "../main";
 import {
 	appendLineToBlock,
+	getNextTodoStatus,
 	minutesToTime,
 	parseDailyNote,
 	removeLineRangeAt,
 	replaceLineAt,
 	replaceLineRangeAt,
+	replaceTodoStatusInLine,
 	stripHtml,
 	timeToMinutes,
 	timelineRangeMatches,
@@ -20,8 +22,10 @@ import {
 	type MarkerLanguage,
 	type TimelineItem,
 	type TodoItem,
+	type TodoStatus,
 } from "../parser";
 import { buildExportHtml } from "../pdfExport";
+import { TODO_CHECKBOX_META } from "../todoCheckbox";
 import { getTextColorForBackground } from "./colorUtils";
 
 /** Obsidian's "open in default app" API isn't in the public .d.ts — same optional-cast pattern DayTime Tracker uses. */
@@ -58,6 +62,53 @@ function buildTimelineLine(values: EventEntryValues): string {
 function todoFirstLine(item: TodoItem): string {
 	return stripHtml(item.text.split("\n")[0]);
 }
+
+const TodoCheckboxIcon: React.FC<{ status: TodoStatus }> = ({ status }) => {
+	const meta = TODO_CHECKBOX_META[status];
+	return (
+		<svg className="dwl-todo-checkbox-svg" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+			{meta.elements.map((spec, idx) => {
+				if (spec.tag === "rect") {
+					return (
+						<rect
+							key={idx}
+							x={spec.attrs.x}
+							y={spec.attrs.y}
+							width={spec.attrs.width}
+							height={spec.attrs.height}
+							rx={spec.attrs.rx}
+							fill={spec.attrs.fill}
+							stroke={spec.attrs.stroke}
+							strokeWidth={spec.attrs["stroke-width"]}
+						/>
+					);
+				}
+				if (spec.tag === "path") {
+					return (
+						<path
+							key={idx}
+							d={spec.attrs.d}
+							fill={spec.attrs.fill}
+							stroke={spec.attrs.stroke}
+							strokeWidth={spec.attrs["stroke-width"]}
+							strokeLinecap={spec.attrs["stroke-linecap"] as React.SVGAttributes<SVGPathElement>["strokeLinecap"]}
+							strokeLinejoin={spec.attrs["stroke-linejoin"] as React.SVGAttributes<SVGPathElement>["strokeLinejoin"]}
+						/>
+					);
+				}
+				return (
+					<circle
+						key={idx}
+						cx={spec.attrs.cx}
+						cy={spec.attrs.cy}
+						r={spec.attrs.r}
+						fill={spec.attrs.fill}
+					/>
+				);
+			})}
+		</svg>
+	);
+};
 
 /**
  * A dynamic-folder `dateFormat` (e.g. `YYYY/MM/YYYY-MM-DD`) needs every
@@ -149,7 +200,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({ plugin, refreshToken
 
 	// ── To-Do ──────────────────────────────────────────────────────────
 
-	const toggleTodo = async (item: TodoItem, checked: boolean): Promise<void> => {
+	const cycleTodo = async (item: TodoItem): Promise<void> => {
 		if (!activeFile) return;
 		const content = await plugin.app.vault.read(activeFile);
 		const lines = content.split("\n");
@@ -157,7 +208,8 @@ export const TimelineView: React.FC<TimelineViewProps> = ({ plugin, refreshToken
 			await reloadFile(activeFile);
 			return;
 		}
-		const newLine = lines[item.line].replace(/\[[ xX]\]/, checked ? "[x]" : "[ ]");
+		const nextStatus = getNextTodoStatus(item.status);
+		const newLine = replaceTodoStatusInLine(lines[item.line], nextStatus);
 		await plugin.writeFile(activeFile, replaceLineAt(content, item.line, newLine));
 		await reloadFile(activeFile);
 	};
@@ -520,20 +572,36 @@ export const TimelineView: React.FC<TimelineViewProps> = ({ plugin, refreshToken
 							<div className="dwl-empty-state">{t("emptyTodo", language)}</div>
 						) : (
 							<ul className="dwl-todo-list">
-								{todos.map((item) => (
-									<li key={item.line} className="dwl-todo-item">
-										<input
-											className="dwl-todo-checkbox"
-											type="checkbox"
-											checked={item.checked}
-											onChange={(evt) => void toggleTodo(item, evt.target.checked)}
-										/>
-										<span className={`dwl-todo-text${item.checked ? " dwl-todo-text-checked" : ""}`}>{todoFirstLine(item)}</span>
-										<button type="button" className="dwl-todo-delete-btn" onClick={() => confirmDeleteTodo(item)}>
-											✕
-										</button>
-									</li>
-								))}
+								{todos.map((item) => {
+									const meta = TODO_CHECKBOX_META[item.status];
+									const statusLabel = t(meta.labelKey, language);
+									const textClass =
+										item.status === "done"
+											? "dwl-todo-text dwl-todo-text-checked"
+											: item.status === "canceled"
+												? "dwl-todo-text dwl-todo-text-canceled"
+												: "dwl-todo-text";
+									return (
+										<li key={item.line} className="dwl-todo-item" data-dwl-status={item.status}>
+											<button
+												type="button"
+												role="checkbox"
+												aria-checked={meta.ariaChecked}
+												aria-label={statusLabel}
+												title={statusLabel}
+												className="dwl-todo-checkbox"
+												data-dwl-status={item.status}
+												onClick={() => void cycleTodo(item)}
+											>
+												<TodoCheckboxIcon status={item.status} />
+											</button>
+											<span className={textClass}>{todoFirstLine(item)}</span>
+											<button type="button" className="dwl-todo-delete-btn" onClick={() => confirmDeleteTodo(item)}>
+												✕
+											</button>
+										</li>
+									);
+								})}
 							</ul>
 						)}
 					</div>

@@ -117,7 +117,14 @@ export type UIStringKey =
 	| "weeklyMemoThisWeek"
 	| "weeklyMemoNoNotes"
 	| "weeklyMemoOpenNoteTooltip"
-	| "weeklyMemoNoNoteTooltip";
+	| "weeklyMemoNoNoteTooltip"
+	| "todoStatusTodo"
+	| "todoStatusIncomplete"
+	| "todoStatusDone"
+	| "todoStatusCanceled"
+	| "todoStatusForwarded"
+	| "settingEditorCheckboxesName"
+	| "settingEditorCheckboxesDesc";
 
 export const STRINGS: Record<MarkerLanguage, Record<UIStringKey, string>> = {
 	en: {
@@ -230,6 +237,14 @@ export const STRINGS: Record<MarkerLanguage, Record<UIStringKey, string>> = {
 		weeklyMemoNoNotes: "No diary notes recorded this week.",
 		weeklyMemoOpenNoteTooltip: "Open daily note",
 		weeklyMemoNoNoteTooltip: "Create and open daily note",
+		todoStatusTodo: "To-do",
+		todoStatusIncomplete: "Incomplete",
+		todoStatusDone: "Done",
+		todoStatusCanceled: "Canceled",
+		todoStatusForwarded: "Forwarded",
+		settingEditorCheckboxesName: "Editor Custom Checkboxes",
+		settingEditorCheckboxesDesc:
+			"Apply Things Basic checkbox styling and click-to-cycle statuses in Markdown editors (Live Preview and Reading View).",
 	},
 
 	ko: {
@@ -342,6 +357,14 @@ export const STRINGS: Record<MarkerLanguage, Record<UIStringKey, string>> = {
 		weeklyMemoNoNotes: "이번 주에 작성된 다이어리가 없습니다.",
 		weeklyMemoOpenNoteTooltip: "데일리 노트 열기",
 		weeklyMemoNoNoteTooltip: "데일리 노트 생성 및 열기",
+		todoStatusTodo: "할 일",
+		todoStatusIncomplete: "진행 중",
+		todoStatusDone: "완료",
+		todoStatusCanceled: "취소됨",
+		todoStatusForwarded: "이월됨",
+		settingEditorCheckboxesName: "에디터 커스텀 체크박스",
+		settingEditorCheckboxesDesc:
+			"마크다운 에디터(라이브 프리뷰·읽기 모드)에서도 Things Basic 체크박스 스타일과 클릭 순회를 적용합니다.",
 	},
 };
 

@@ -60,6 +60,12 @@ export interface DailyWorkLogSettings {
 	dateFormat: string;
 	/** Up to 10 entries; see CustomCategory for how these map into note bodies. */
 	categories: CustomCategory[];
+	/**
+	 * When true, applies Things Basic checkbox styling (via `body.dwl-custom-checkboxes`,
+	 * higher natural specificity without `!important`) and click-to-cycle behavior inside
+	 * Obsidian's Markdown editors (Live Preview and Reading View).
+	 */
+	enableEditorCheckboxes: boolean;
 }
 
 export const DEFAULT_SETTINGS: DailyWorkLogSettings = {
@@ -70,6 +76,7 @@ export const DEFAULT_SETTINGS: DailyWorkLogSettings = {
 	dailyNoteFolder: "",
 	dateFormat: DEFAULT_DATE_FORMAT,
 	categories: [...DEFAULT_CATEGORIES],
+	enableEditorCheckboxes: true,
 };
 
 /**

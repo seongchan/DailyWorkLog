@@ -119,6 +119,12 @@
 └─────────────────────────────────────────┘
 ```
 
+**체크박스 상태 순회 및 표기 (Things Basic 5종, `[<]` 제외)**
+- 지원 상태 및 클릭 순회 순서: `[ ]`(할 일) → `[/]`(진행 중) → `[x]`(완료) → `[-]`(취소됨) → `[>]`(이월됨) → `[ ]`
+- 텍스트 스타일: `done`(`x`)은 취소선 + 흐린 색(`--dwl-text-faint` / `--text-faint`), `canceled`(`-`)은 취소선 + 라이트 `#C00000` / 다크 `#f87171`
+- 사이드바·주간 메모는 `<button role="checkbox">` + 인라인 SVG로 렌더링(테마 `input[type=checkbox]`와 원천 격리, `!important` 미사용). 주간 메모도 사이드바와 동일하게 체크박스 아이콘 클릭 시에만 순회.
+- 마크다운 에디터(Live Preview / Reading View)는 `body.dwl-custom-checkboxes` 스코프 + 높은 자연 명시도로 Basic 5종만 우선 적용(`!important` 미사용, `[<]` 및 Things Extras 비간섭).
+
 **인라인 input 동작**
 - `Enter` → 텍스트가 있으면 `- [ ] 텍스트` 파일에 append → input 초기화
 - `Escape` / blur → 취소, input 초기화

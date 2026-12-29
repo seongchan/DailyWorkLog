@@ -1,21 +1,38 @@
-import { getLanguage, Plugin, setTooltip, TFile } from "obsidian";
+import { getLanguage, type MarkdownPostProcessorContext, Plugin, setTooltip, TFile } from "obsidian";
 import { DailyWorkLogView, VIEW_TYPE_DAILY_WORK_LOG } from "./view";
 import { DashboardView, VIEW_TYPE_DASHBOARD } from "./DashboardView";
 import { WeeklyMemoView, VIEW_TYPE_WEEKLY_MEMO } from "./WeeklyMemoView";
+import { createEditorTodoCycleExtension, findCheckboxLineNumbersInSection } from "./editorTodoCycle";
 import { t } from "./i18n";
+import { cycleTodoStatusInLine, parseTodoStatusFromSymbol, replaceLineAt } from "./parser";
 import { DailyWorkLogSettingTab } from "./SettingTab";
 import { DEFAULT_SETTINGS, migrateLoadedSettings, type DailyWorkLogSettings, type SidebarTheme } from "./settings";
+
+const BODY_EDITOR_CHECKBOX_CLASS = "dwl-custom-checkboxes";
 
 export default class DailyWorkLogPlugin extends Plugin {
 	settings: DailyWorkLogSettings = DEFAULT_SETTINGS;
 	private lastSelfWrite: { path: string; content: string } | null = null;
+	private readonly inFlightReadingViewCycles = new Set<string>();
 	private sidebarRibbonEl!: HTMLElement;
 	private dashboardRibbonEl!: HTMLElement;
 	private weeklyMemoRibbonEl!: HTMLElement;
 
 	async onload(): Promise<void> {
 		await this.loadSettings();
+		this.syncEditorCheckboxMode();
 		this.addSettingTab(new DailyWorkLogSettingTab(this.app, this));
+
+		this.registerEditorExtension(createEditorTodoCycleExtension(() => this.settings.enableEditorCheckboxes));
+		this.registerMarkdownPostProcessor((el, ctx) => this.stampReadingViewCheckboxes(el, ctx));
+		this.registerDomEvent(
+			document,
+			"click",
+			(evt: MouseEvent) => {
+				this.handleReadingViewCheckboxClick(evt);
+			},
+			{ capture: true }
+		);
 
 		this.registerView(VIEW_TYPE_DAILY_WORK_LOG, (leaf) => new DailyWorkLogView(leaf, this));
 		this.registerView(VIEW_TYPE_DASHBOARD, (leaf) => new DashboardView(leaf, this));
@@ -70,6 +87,82 @@ export default class DailyWorkLogPlugin extends Plugin {
 				void this.handleVaultModify(file);
 			})
 		);
+	}
+
+	onunload(): void {
+		document.body.classList.remove(BODY_EDITOR_CHECKBOX_CLASS);
+	}
+
+	/** Toggles the body scoping class that activates Markdown editor checkbox CSS. */
+	syncEditorCheckboxMode(): void {
+		document.body.classList.toggle(BODY_EDITOR_CHECKBOX_CLASS, this.settings.enableEditorCheckboxes);
+	}
+
+	/**
+	 * Stamps exact 0-based source line indices onto Reading View checkboxes so
+	 * capture-phase click cycling mutates the right line even with duplicate task text.
+	 */
+	private stampReadingViewCheckboxes(el: HTMLElement, ctx: MarkdownPostProcessorContext): void {
+		const checkboxes = Array.from(el.querySelectorAll<HTMLInputElement>("input.task-list-item-checkbox"));
+		if (checkboxes.length === 0) return;
+
+		const sectionInfo = ctx.getSectionInfo(el);
+		if (!sectionInfo) return;
+
+		const sectionLines = sectionInfo.text.split("\n").slice(sectionInfo.lineStart, sectionInfo.lineEnd + 1);
+		const lineNumbers = findCheckboxLineNumbersInSection(sectionLines, sectionInfo.lineStart);
+		if (lineNumbers.length !== checkboxes.length) return;
+
+		checkboxes.forEach((cb, idx) => {
+			cb.dataset.dwlLine = String(lineNumbers[idx]);
+			cb.dataset.dwlSource = ctx.sourcePath;
+		});
+	}
+
+	private handleReadingViewCheckboxClick(evt: MouseEvent): void {
+		if (!this.settings.enableEditorCheckboxes) return;
+		if (evt.button !== 0 || evt.metaKey || evt.ctrlKey || evt.altKey) return;
+
+		const target = evt.target;
+		if (!(target instanceof HTMLInputElement)) return;
+		if (!target.classList.contains("task-list-item-checkbox")) return;
+		if (!target.closest(".markdown-preview-view")) return;
+
+		const lineAttr = target.dataset.dwlLine;
+		const sourcePath = target.dataset.dwlSource;
+		if (lineAttr === undefined || !sourcePath) return;
+
+		const taskSymbol = target.dataset.task ?? target.closest<HTMLElement>("li.task-list-item")?.dataset.task;
+		if (taskSymbol !== undefined && parseTodoStatusFromSymbol(taskSymbol) === null) return;
+
+		const lineIndex = Number.parseInt(lineAttr, 10);
+		if (!Number.isFinite(lineIndex) || lineIndex < 0) return;
+
+		evt.preventDefault();
+		evt.stopPropagation();
+		evt.stopImmediatePropagation();
+
+		void this.cycleReadingViewCheckbox(sourcePath, lineIndex);
+	}
+
+	private async cycleReadingViewCheckbox(sourcePath: string, lineIndex: number): Promise<void> {
+		const lockKey = `${sourcePath}:${lineIndex}`;
+		if (this.inFlightReadingViewCycles.has(lockKey)) return;
+		this.inFlightReadingViewCycles.add(lockKey);
+
+		try {
+			const file = this.app.vault.getAbstractFileByPath(sourcePath);
+			if (!(file instanceof TFile)) return;
+			const content = await this.app.vault.read(file);
+			const lines = content.split("\n");
+			if (lineIndex >= lines.length) return;
+			const nextLine = cycleTodoStatusInLine(lines[lineIndex]);
+			if (nextLine === null) return;
+			await this.writeFile(file, replaceLineAt(content, lineIndex, nextLine));
+			this.refreshViews();
+		} finally {
+			this.inFlightReadingViewCycles.delete(lockKey);
+		}
 	}
 
 	async loadSettings(): Promise<void> {

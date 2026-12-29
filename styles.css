@@ -20,6 +20,11 @@
 	--dwl-text-faint: #94a3b8;
 	--dwl-accent: #3b82f6;
 	--dwl-accent-text: #ffffff;
+	--dwl-todo-box-border: #94a3b8;
+	--dwl-todo-incomplete: #3b82f6;
+	--dwl-todo-done: #3b82f6;
+	--dwl-todo-canceled: #C00000;
+	--dwl-todo-forwarded: #6366f1;
 }
 
 .dwl-theme-dark {
@@ -35,6 +40,11 @@
 	--dwl-text-faint: #64748b;
 	--dwl-accent: #60a5fa;
 	--dwl-accent-text: #ffffff;
+	--dwl-todo-box-border: #64748b;
+	--dwl-todo-incomplete: #60a5fa;
+	--dwl-todo-done: #60a5fa;
+	--dwl-todo-canceled: #f87171;
+	--dwl-todo-forwarded: #818cf8;
 }
 
 .dwl-view-container {
@@ -352,8 +362,60 @@
 	background: var(--dwl-bg-secondary);
 }
 
-.dwl-todo-checkbox {
+/* Custom <button role="checkbox"> + inline SVG — completely avoids theme
+   `input[type=checkbox]` / `[data-task]` selectors (e.g. Things theme) with zero
+   `!important`. Class repeated to beat theme bare `button` resets cleanly. */
+.dwl-todo-checkbox.dwl-todo-checkbox {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 16px;
+	height: 16px;
+	min-width: 16px;
+	padding: 0;
+	margin: 0;
+	border: none;
+	border-radius: 3px;
+	background: transparent;
+	box-shadow: none;
+	color: var(--dwl-todo-box-border);
 	cursor: pointer;
+	flex-shrink: 0;
+	transition: transform 0.1s ease, opacity 0.1s ease;
+}
+
+.dwl-todo-checkbox.dwl-todo-checkbox:hover {
+	background: transparent;
+	box-shadow: none;
+	transform: scale(1.08);
+}
+
+.dwl-todo-checkbox.dwl-todo-checkbox:focus-visible {
+	outline: 2px solid var(--dwl-accent);
+	outline-offset: 1px;
+}
+
+.dwl-todo-checkbox-svg {
+	display: block;
+	width: 15px;
+	height: 15px;
+	pointer-events: none;
+}
+
+.dwl-todo-checkbox.dwl-todo-checkbox[data-dwl-status="incomplete"] {
+	color: var(--dwl-todo-incomplete);
+}
+
+.dwl-todo-checkbox.dwl-todo-checkbox[data-dwl-status="done"] {
+	color: var(--dwl-todo-done);
+}
+
+.dwl-todo-checkbox.dwl-todo-checkbox[data-dwl-status="canceled"] {
+	color: var(--dwl-todo-canceled);
+}
+
+.dwl-todo-checkbox.dwl-todo-checkbox[data-dwl-status="forwarded"] {
+	color: var(--dwl-todo-forwarded);
 }
 
 .dwl-todo-text {
@@ -363,6 +425,11 @@
 
 .dwl-todo-text-checked {
 	color: var(--dwl-text-faint);
+	text-decoration: line-through;
+}
+
+.dwl-todo-text-canceled {
+	color: var(--dwl-todo-canceled);
 	text-decoration: line-through;
 }
 
@@ -1007,6 +1074,11 @@
 .dwl-weekly-view {
 	--dwl-weekly-sat-color: #2563eb;
 	--dwl-weekly-sun-color: #c00000;
+	--dwl-weekly-todo-border: #94a3b8;
+	--dwl-weekly-todo-incomplete: #3b82f6;
+	--dwl-weekly-todo-done: #3b82f6;
+	--dwl-weekly-todo-canceled: #C00000;
+	--dwl-weekly-todo-forwarded: #6366f1;
 	padding: 1.25rem 1.5rem 2.5rem;
 	max-width: 1280px;
 	margin: 0 auto;
@@ -1019,6 +1091,11 @@
 
 .theme-dark .dwl-weekly-view {
 	--dwl-weekly-sat-color: #60a5fa;
+	--dwl-weekly-todo-border: #64748b;
+	--dwl-weekly-todo-incomplete: #60a5fa;
+	--dwl-weekly-todo-done: #60a5fa;
+	--dwl-weekly-todo-canceled: #f87171;
+	--dwl-weekly-todo-forwarded: #818cf8;
 }
 
 .dwl-weekly-header {
@@ -1336,7 +1413,6 @@
 	font-size: 0.78rem;
 	line-height: 1.35;
 	color: var(--text-normal);
-	cursor: pointer;
 	padding: 0.1rem 0.15rem;
 	border-radius: 3px;
 }
@@ -1345,10 +1421,50 @@
 	background: var(--background-modifier-hover);
 }
 
-.dwl-weekly-todo-checkbox {
-	margin: 0.15rem 0 0;
+.dwl-weekly-todo-checkbox.dwl-weekly-todo-checkbox {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 16px;
+	height: 16px;
+	min-width: 16px;
+	margin: 0.05rem 0 0;
+	padding: 0;
+	border: none;
+	border-radius: 3px;
+	background: transparent;
+	box-shadow: none;
+	color: var(--dwl-weekly-todo-border);
 	flex-shrink: 0;
 	cursor: pointer;
+	transition: transform 0.1s ease;
+}
+
+.dwl-weekly-todo-checkbox.dwl-weekly-todo-checkbox:hover {
+	background: transparent;
+	box-shadow: none;
+	transform: scale(1.08);
+}
+
+.dwl-weekly-todo-checkbox.dwl-weekly-todo-checkbox:focus-visible {
+	outline: 2px solid var(--interactive-accent);
+	outline-offset: 1px;
+}
+
+.dwl-weekly-todo-checkbox.dwl-weekly-todo-checkbox[data-dwl-status="incomplete"] {
+	color: var(--dwl-weekly-todo-incomplete);
+}
+
+.dwl-weekly-todo-checkbox.dwl-weekly-todo-checkbox[data-dwl-status="done"] {
+	color: var(--dwl-weekly-todo-done);
+}
+
+.dwl-weekly-todo-checkbox.dwl-weekly-todo-checkbox[data-dwl-status="canceled"] {
+	color: var(--dwl-weekly-todo-canceled);
+}
+
+.dwl-weekly-todo-checkbox.dwl-weekly-todo-checkbox[data-dwl-status="forwarded"] {
+	color: var(--dwl-weekly-todo-forwarded);
 }
 
 .dwl-weekly-todo-text {
@@ -1359,6 +1475,11 @@
 .dwl-weekly-todo-item.is-checked .dwl-weekly-todo-text {
 	text-decoration: line-through;
 	color: var(--text-faint);
+}
+
+.dwl-weekly-todo-item.is-canceled .dwl-weekly-todo-text {
+	text-decoration: line-through;
+	color: var(--dwl-weekly-todo-canceled);
 }
 
 /* Bottom 1-column Diary area */
@@ -1459,4 +1580,174 @@
 	line-height: 1.65;
 	color: var(--text-normal);
 	cursor: pointer;
+}
+
+/* ============================================================================
+ * Markdown Editor (Live Preview & Reading View) — Things Basic 5 Checkboxes
+ *
+ * Scoped behind `body.dwl-custom-checkboxes` (toggled by settings and cleaned
+ * up in `onunload()`). Uses high natural specificity across Obsidian's own
+ * workspace/editor containers with ZERO `!important`, so:
+ *   1. Our Basic 5 styles take precedence over community themes (including Things)
+ *      loaded before `styles.css`.
+ *   2. Excluded/Extra symbols (`<`, `!`, `?`, `*`, etc.) are NOT matched and keep working.
+ *   3. User CSS snippets loaded after plugin styles can still override cleanly.
+ * ============================================================================ */
+
+body.dwl-custom-checkboxes {
+	--dwl-ed-todo-border: #94a3b8;
+	--dwl-ed-todo-incomplete: #3b82f6;
+	--dwl-ed-todo-done: #3b82f6;
+	--dwl-ed-todo-canceled: #C00000;
+	--dwl-ed-todo-forwarded: #6366f1;
+}
+
+body.theme-dark.dwl-custom-checkboxes {
+	--dwl-ed-todo-border: #64748b;
+	--dwl-ed-todo-incomplete: #60a5fa;
+	--dwl-ed-todo-done: #60a5fa;
+	--dwl-ed-todo-canceled: #f87171;
+	--dwl-ed-todo-forwarded: #818cf8;
+}
+
+/* Base reset for all 5 Basic checkboxes in Live Preview & Reading View */
+body.dwl-custom-checkboxes .workspace-leaf-content[data-type="markdown"] .markdown-source-view.mod-cm6 .HyperMD-task-line:is([data-task=" "], [data-task="/"], [data-task="x"], [data-task="X"], [data-task="-"], [data-task=">"]) input[type="checkbox"].task-list-item-checkbox,
+body.dwl-custom-checkboxes .workspace-leaf-content[data-type="markdown"] .markdown-source-view.mod-cm6 .HyperMD-task-line:not([data-task]) input[type="checkbox"].task-list-item-checkbox:not(:checked),
+body.dwl-custom-checkboxes .workspace-leaf-content[data-type="markdown"] .markdown-preview-view li.task-list-item:is([data-task=" "], [data-task="/"], [data-task="x"], [data-task="X"], [data-task="-"], [data-task=">"]) > input[type="checkbox"].task-list-item-checkbox,
+body.dwl-custom-checkboxes .workspace-leaf-content[data-type="markdown"] .markdown-preview-view li.task-list-item:is([data-task=" "], [data-task="/"], [data-task="x"], [data-task="X"], [data-task="-"], [data-task=">"]) > p > input[type="checkbox"].task-list-item-checkbox {
+	appearance: none;
+	-webkit-appearance: none;
+	position: relative;
+	width: 16px;
+	height: 16px;
+	border: none;
+	border-radius: 3.25px;
+	background-color: transparent;
+	background-image: none;
+	box-shadow: none;
+	filter: none;
+	opacity: 1;
+	cursor: pointer;
+	vertical-align: middle;
+}
+
+/* Suppress any theme `::before` layer on our 5 Basic checkboxes */
+body.dwl-custom-checkboxes .workspace-leaf-content[data-type="markdown"] .markdown-source-view.mod-cm6 .HyperMD-task-line:is([data-task=" "], [data-task="/"], [data-task="x"], [data-task="X"], [data-task="-"], [data-task=">"]) input[type="checkbox"].task-list-item-checkbox::before,
+body.dwl-custom-checkboxes .workspace-leaf-content[data-type="markdown"] .markdown-source-view.mod-cm6 .HyperMD-task-line:not([data-task]) input[type="checkbox"].task-list-item-checkbox:not(:checked)::before,
+body.dwl-custom-checkboxes .workspace-leaf-content[data-type="markdown"] .markdown-preview-view li.task-list-item:is([data-task=" "], [data-task="/"], [data-task="x"], [data-task="X"], [data-task="-"], [data-task=">"]) > input[type="checkbox"].task-list-item-checkbox::before,
+body.dwl-custom-checkboxes .workspace-leaf-content[data-type="markdown"] .markdown-preview-view li.task-list-item:is([data-task=" "], [data-task="/"], [data-task="x"], [data-task="X"], [data-task="-"], [data-task=">"]) > p > input[type="checkbox"].task-list-item-checkbox::before {
+	content: none;
+	display: none;
+}
+
+/* Shared `::after` icon canvas (explicitly clears theme mask/background rules) */
+body.dwl-custom-checkboxes .workspace-leaf-content[data-type="markdown"] .markdown-source-view.mod-cm6 .HyperMD-task-line:is([data-task=" "], [data-task="/"], [data-task="x"], [data-task="X"], [data-task="-"], [data-task=">"]) input[type="checkbox"].task-list-item-checkbox::after,
+body.dwl-custom-checkboxes .workspace-leaf-content[data-type="markdown"] .markdown-source-view.mod-cm6 .HyperMD-task-line:not([data-task]) input[type="checkbox"].task-list-item-checkbox:not(:checked)::after,
+body.dwl-custom-checkboxes .workspace-leaf-content[data-type="markdown"] .markdown-preview-view li.task-list-item:is([data-task=" "], [data-task="/"], [data-task="x"], [data-task="X"], [data-task="-"], [data-task=">"]) > input[type="checkbox"].task-list-item-checkbox::after,
+body.dwl-custom-checkboxes .workspace-leaf-content[data-type="markdown"] .markdown-preview-view li.task-list-item:is([data-task=" "], [data-task="/"], [data-task="x"], [data-task="X"], [data-task="-"], [data-task=">"]) > p > input[type="checkbox"].task-list-item-checkbox::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	display: block;
+	width: 100%;
+	height: 100%;
+	top: 0;
+	left: 0;
+	border: none;
+	border-radius: 0;
+	transform: none;
+	opacity: 1;
+	background-color: transparent;
+	background-image: none;
+	background-repeat: no-repeat;
+	background-position: center;
+	background-size: 15px 15px;
+	-webkit-mask-image: none;
+	mask-image: none;
+	-webkit-mask-repeat: no-repeat;
+	mask-repeat: no-repeat;
+	-webkit-mask-position: center;
+	mask-position: center;
+	-webkit-mask-size: 15px 15px;
+	mask-size: 15px 15px;
+}
+
+/* 1. To-do `[ ]` */
+body.dwl-custom-checkboxes .workspace-leaf-content[data-type="markdown"] .markdown-source-view.mod-cm6 .HyperMD-task-line[data-task=" "] input[type="checkbox"].task-list-item-checkbox::after,
+body.dwl-custom-checkboxes .workspace-leaf-content[data-type="markdown"] .markdown-source-view.mod-cm6 .HyperMD-task-line:not([data-task]) input[type="checkbox"].task-list-item-checkbox:not(:checked)::after,
+body.dwl-custom-checkboxes .workspace-leaf-content[data-type="markdown"] .markdown-preview-view li.task-list-item[data-task=" "] > input[type="checkbox"].task-list-item-checkbox::after,
+body.dwl-custom-checkboxes .workspace-leaf-content[data-type="markdown"] .markdown-preview-view li.task-list-item[data-task=" "] > p > input[type="checkbox"].task-list-item-checkbox::after {
+	background-color: var(--dwl-ed-todo-border);
+	-webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='1.75' y='1.75' width='12.5' height='12.5' rx='3' fill='none' stroke='%23000' stroke-width='1.5'/%3E%3C/svg%3E");
+	mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='1.75' y='1.75' width='12.5' height='12.5' rx='3' fill='none' stroke='%23000' stroke-width='1.5'/%3E%3C/svg%3E");
+}
+
+/* 2. Incomplete `[/]` */
+body.dwl-custom-checkboxes .workspace-leaf-content[data-type="markdown"] .markdown-source-view.mod-cm6 .HyperMD-task-line[data-task="/"] input[type="checkbox"].task-list-item-checkbox::after,
+body.dwl-custom-checkboxes .workspace-leaf-content[data-type="markdown"] .markdown-preview-view li.task-list-item[data-task="/"] > input[type="checkbox"].task-list-item-checkbox::after,
+body.dwl-custom-checkboxes .workspace-leaf-content[data-type="markdown"] .markdown-preview-view li.task-list-item[data-task="/"] > p > input[type="checkbox"].task-list-item-checkbox::after {
+	background-color: var(--dwl-ed-todo-incomplete);
+	-webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='1.75' y='1.75' width='12.5' height='12.5' rx='3' fill='none' stroke='%23000' stroke-width='1.5'/%3E%3Cpath d='M2.5 13.5 L2.5 4.25 A1.75 1.75 0 0 1 4.25 2.5 L13.5 2.5 Z' fill='%23000'/%3E%3C/svg%3E");
+	mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='1.75' y='1.75' width='12.5' height='12.5' rx='3' fill='none' stroke='%23000' stroke-width='1.5'/%3E%3Cpath d='M2.5 13.5 L2.5 4.25 A1.75 1.75 0 0 1 4.25 2.5 L13.5 2.5 Z' fill='%23000'/%3E%3C/svg%3E");
+}
+
+/* 3. Done `[x]` / `[X]` */
+body.dwl-custom-checkboxes .workspace-leaf-content[data-type="markdown"] .markdown-source-view.mod-cm6 .HyperMD-task-line:is([data-task="x"], [data-task="X"]) input[type="checkbox"].task-list-item-checkbox,
+body.dwl-custom-checkboxes .workspace-leaf-content[data-type="markdown"] .markdown-preview-view li.task-list-item:is([data-task="x"], [data-task="X"]) > input[type="checkbox"].task-list-item-checkbox,
+body.dwl-custom-checkboxes .workspace-leaf-content[data-type="markdown"] .markdown-preview-view li.task-list-item:is([data-task="x"], [data-task="X"]) > p > input[type="checkbox"].task-list-item-checkbox {
+	background-color: var(--dwl-ed-todo-done);
+}
+
+body.dwl-custom-checkboxes .workspace-leaf-content[data-type="markdown"] .markdown-source-view.mod-cm6 .HyperMD-task-line:is([data-task="x"], [data-task="X"]) input[type="checkbox"].task-list-item-checkbox::after,
+body.dwl-custom-checkboxes .workspace-leaf-content[data-type="markdown"] .markdown-preview-view li.task-list-item:is([data-task="x"], [data-task="X"]) > input[type="checkbox"].task-list-item-checkbox::after,
+body.dwl-custom-checkboxes .workspace-leaf-content[data-type="markdown"] .markdown-preview-view li.task-list-item:is([data-task="x"], [data-task="X"]) > p > input[type="checkbox"].task-list-item-checkbox::after {
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.4 8.2 L6.9 10.7 L11.7 5.5' fill='none' stroke='%23ffffff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+/* 4. Canceled `[-]` */
+body.dwl-custom-checkboxes .workspace-leaf-content[data-type="markdown"] .markdown-source-view.mod-cm6 .HyperMD-task-line[data-task="-"] input[type="checkbox"].task-list-item-checkbox,
+body.dwl-custom-checkboxes .workspace-leaf-content[data-type="markdown"] .markdown-preview-view li.task-list-item[data-task="-"] > input[type="checkbox"].task-list-item-checkbox,
+body.dwl-custom-checkboxes .workspace-leaf-content[data-type="markdown"] .markdown-preview-view li.task-list-item[data-task="-"] > p > input[type="checkbox"].task-list-item-checkbox {
+	background-color: var(--dwl-ed-todo-canceled);
+}
+
+body.dwl-custom-checkboxes .workspace-leaf-content[data-type="markdown"] .markdown-source-view.mod-cm6 .HyperMD-task-line[data-task="-"] input[type="checkbox"].task-list-item-checkbox::after,
+body.dwl-custom-checkboxes .workspace-leaf-content[data-type="markdown"] .markdown-preview-view li.task-list-item[data-task="-"] > input[type="checkbox"].task-list-item-checkbox::after,
+body.dwl-custom-checkboxes .workspace-leaf-content[data-type="markdown"] .markdown-preview-view li.task-list-item[data-task="-"] > p > input[type="checkbox"].task-list-item-checkbox::after {
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.6 8 H11.4' fill='none' stroke='%23ffffff' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+
+/* 5. Forwarded `[>]` */
+body.dwl-custom-checkboxes .workspace-leaf-content[data-type="markdown"] .markdown-source-view.mod-cm6 .HyperMD-task-line[data-task=">"] input[type="checkbox"].task-list-item-checkbox::after,
+body.dwl-custom-checkboxes .workspace-leaf-content[data-type="markdown"] .markdown-preview-view li.task-list-item[data-task=">"] > input[type="checkbox"].task-list-item-checkbox::after,
+body.dwl-custom-checkboxes .workspace-leaf-content[data-type="markdown"] .markdown-preview-view li.task-list-item[data-task=">"] > p > input[type="checkbox"].task-list-item-checkbox::after {
+	background-color: var(--dwl-ed-todo-forwarded);
+	-webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='1.75' y='1.75' width='12.5' height='12.5' rx='3' fill='none' stroke='%23000' stroke-width='1.5'/%3E%3Cpath d='M4.5 8 H11.2 M8.5 5.2 L11.4 8 L8.5 10.8' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+	mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='1.75' y='1.75' width='12.5' height='12.5' rx='3' fill='none' stroke='%23000' stroke-width='1.5'/%3E%3Cpath d='M4.5 8 H11.2 M8.5 5.2 L11.4 8 L8.5 10.8' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+/* Line text styling: explicitly keep non-done/non-canceled tasks unstruck
+   (Obsidian core strikes any non-space `[data-task]` by default). */
+body.dwl-custom-checkboxes .workspace-leaf-content[data-type="markdown"] .markdown-source-view.mod-cm6 .HyperMD-task-line:is([data-task=" "], [data-task="/"], [data-task=">"]),
+body.dwl-custom-checkboxes .workspace-leaf-content[data-type="markdown"] .markdown-source-view.mod-cm6 .HyperMD-task-line:is([data-task=" "], [data-task="/"], [data-task=">"]) :is(.cm-list-1, .cm-list-2, .cm-list-3),
+body.dwl-custom-checkboxes .workspace-leaf-content[data-type="markdown"] .markdown-preview-view li.task-list-item:is([data-task=" "], [data-task="/"], [data-task=">"]) {
+	text-decoration: none;
+	color: var(--text-normal);
+}
+
+/* Done `[x]` / `[X]`: strikethrough + faint */
+body.dwl-custom-checkboxes .workspace-leaf-content[data-type="markdown"] .markdown-source-view.mod-cm6 .HyperMD-task-line:is([data-task="x"], [data-task="X"]),
+body.dwl-custom-checkboxes .workspace-leaf-content[data-type="markdown"] .markdown-source-view.mod-cm6 .HyperMD-task-line:is([data-task="x"], [data-task="X"]) :is(.cm-list-1, .cm-list-2, .cm-list-3),
+body.dwl-custom-checkboxes .workspace-leaf-content[data-type="markdown"] .markdown-preview-view li.task-list-item:is([data-task="x"], [data-task="X"]) {
+	text-decoration: line-through;
+	color: var(--text-faint);
+}
+
+/* Canceled `[-]`: strikethrough + #C00000 (light) / #f87171 (dark) */
+body.dwl-custom-checkboxes .workspace-leaf-content[data-type="markdown"] .markdown-source-view.mod-cm6 .HyperMD-task-line[data-task="-"],
+body.dwl-custom-checkboxes .workspace-leaf-content[data-type="markdown"] .markdown-source-view.mod-cm6 .HyperMD-task-line[data-task="-"] :is(.cm-list-1, .cm-list-2, .cm-list-3),
+body.dwl-custom-checkboxes .workspace-leaf-content[data-type="markdown"] .markdown-preview-view li.task-list-item[data-task="-"] {
+	text-decoration: line-through;
+	text-decoration-color: var(--dwl-ed-todo-canceled);
+	color: var(--dwl-ed-todo-canceled);
 }

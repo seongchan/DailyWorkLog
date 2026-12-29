@@ -12,7 +12,7 @@ An Obsidian plugin that visualizes daily time tracking (Events) and To-Do lists 
 
 - **Grid timeline**: a 10-minute-cell grid in the sidebar — drag across cells to log a new time block, click an existing block to edit it.
 - **Categories**: color-coded categories (5 built-in — Work/Study/Rest/Reading/Exercise — plus up to 10 custom), stored as a `[Category]` tag right in the note body.
-- **Collapsible To-Do panel**: docked at the bottom of the sidebar, with inline add/check/delete.
+- **Collapsible To-Do panel & 5-state checkboxes**: docked at the bottom of the sidebar with inline add/delete and click-to-cycle status checkboxes (`[ ]` To-do → `[/]` Incomplete → `[x]` Done → `[-]` Canceled → `[>]` Forwarded) across the sidebar, Weekly Dashboard, PDF export, and Markdown editors (Live Preview & Reading View).
 - **PDF / HTML export**: turn any day into a standalone, printable HTML file.
 - **Configurable daily note folder and filename format**: notes don't have to live at the vault root, with folder autocomplete in settings. The filename format is a moment.js token string (default `YYYY-MM-DD`) — including a `/` produces dynamic year/month subfolders, matching the core Daily Notes plugin's own `format` option, and its folder/format can be imported with one click.
 - **Minimal metadata**: everything is read from three plain markdown headings — no frontmatter needed.
@@ -105,7 +105,7 @@ You don't need the sidebar at all — the sidebar is just a UI on top of plain m
 ```
 
 - `- HH:mm - HH:mm [Category] description` for an Event. The `[Category]` part is optional; the category name must match one of the names configured in **Settings → Category Management** to pick up its color (an unrecognized or missing category just shows as uncategorized).
-- `- [ ] text` / `- [x] text` for a To-Do, same as a normal Obsidian checkbox.
+- To-Do items support 5 Basic checkbox states (convention inspired by the [Things](https://community.obsidian.md/themes/things) Obsidian theme): `- [ ]` (To-do), `- [/]` (Incomplete), `- [x]` (Done, strikethrough), `- [-]` (Canceled, red strikethrough), and `- [>]` (Forwarded). Clicking a checkbox cycles through these states in order; only `- [x]` counts as completed in progress counts and Work Insights.
 - Save the file (or just keep typing — Obsidian autosaves) and the sidebar/Work Insights pick up the change automatically.
 
 #### Multi-line notes
@@ -141,6 +141,7 @@ When viewing Event/To-Do content in the sidebar, HTML tags are stripped out. Thi
 - **Date Format**: a moment.js format token string for the note's filename (default `YYYY-MM-DD`). Including a `/` (e.g. `YYYY/MM/YYYY-MM-DD`) creates dynamic year/month subfolders under the folder above, the same trick the core Daily Notes plugin's own format option supports. A preview under the field shows exactly where today's note would be saved. **Import Format from the Daily Notes Core Plugin** copies the folder and format from Obsidian's built-in Daily Notes plugin (if enabled) into these two fields, one time — it doesn't stay in sync afterward, so re-click it if you later change the core plugin's settings.
 - **Language**: auto-detected from Obsidian's own UI language on first run. Controls the marker labels inserted into new notes and all sidebar/settings text — existing notes in either language keep parsing correctly regardless of this setting.
 - **Background Theme Mode**: Light or Dark, for the sidebar only.
+- **Editor Custom Checkboxes**: toggles the 5-state checkbox styling and click-to-cycle behavior inside Obsidian's Markdown editors (Live Preview and Reading View).
 - **Category Management**: add, rename, recolor, or delete categories, or reset to the defaults.
 
 ## Development
@@ -151,6 +152,12 @@ npm run build   # type-check (tsc) + production build
 ```
 
 ## Changelog
+
+### 0.6.1 (2026-12-29)
+
+- **Added 5-State To-Do Checkboxes (Things Basic Convention)**:
+  - **Supported States & Click-to-Cycle**: supports `- [ ]` (To-do), `- [/]` (Incomplete), `- [x]` (Done), `- [-]` (Canceled), and `- [>]` (Forwarded), cycling in order on click across the sidebar, Weekly Dashboard (checkbox icon click only), and Markdown editors (Live Preview & Reading View).
+  - **Done & Canceled Styling**: both render with strikethrough; Canceled items use red text (`#C00000` in Light mode, `#f87171` in Dark mode) across the sidebar, Weekly Dashboard, PDF/HTML export, and Markdown editors. Only `- [x]` counts as completed in progress counters and Work Insights.
 
 ### 0.6.0 (2026-12-17)
 
@@ -217,6 +224,10 @@ npm run build   # type-check (tsc) + production build
 - Added a configurable daily note folder (with autocomplete), instead of always using the vault root.
 - Added automatic UI language detection on first run.
 - Expanded the settings screen: hour range, daily note folder, language, sidebar theme, and full category management.
+
+## Credits
+
+- **To-Do checkbox status convention**: The 5-state Basic checkbox notation (`[ ]`, `[/]`, `[x]`, `[-]`, `[>]`) and status concepts are inspired by the [Things](https://community.obsidian.md/themes/things) Obsidian theme ([colineckert/obsidian-things](https://github.com/colineckert/obsidian-things)) by Colin Eckert. All code, SVG icons, and CSS in Daily Work Log are independently implemented.
 
 ## License
 

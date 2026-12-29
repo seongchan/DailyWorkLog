@@ -41,7 +41,7 @@ describe("buildExportHtml", () => {
 	it("strips HTML tags from To-Do text instead of injecting them raw", () => {
 		const html = buildExportHtml({
 			...baseCtx,
-			todos: [{ line: 0, lineCount: 1, checked: false, text: "<script>alert(1)</script>" }],
+			todos: [{ line: 0, lineCount: 1, status: "todo", checked: false, text: "<script>alert(1)</script>" }],
 		});
 		expect(html).not.toContain("<script>alert(1)</script>");
 		expect(html).not.toContain("<script>");
@@ -51,5 +51,25 @@ describe("buildExportHtml", () => {
 	it("omits the to-dos block markup entirely when there are no todos", () => {
 		const html = buildExportHtml(baseCtx);
 		expect(html).not.toContain('class="todos-block"');
+	});
+
+	it("renders Things Basic todo status icons, done/canceled strikethrough, and theme-aware canceled color", () => {
+		const todos = [
+			{ line: 0, lineCount: 1, status: "todo" as const, checked: false, text: "open task" },
+			{ line: 1, lineCount: 1, status: "incomplete" as const, checked: false, text: "wip task" },
+			{ line: 2, lineCount: 1, status: "done" as const, checked: true, text: "done task" },
+			{ line: 3, lineCount: 1, status: "canceled" as const, checked: false, text: "canceled task" },
+			{ line: 4, lineCount: 1, status: "forwarded" as const, checked: false, text: "forwarded task" },
+		];
+
+		const lightHtml = buildExportHtml({ ...baseCtx, themeMode: "light", todos });
+		expect(lightHtml).toContain("(1/5)");
+		expect(lightHtml).toContain('class="todo-item is-done"');
+		expect(lightHtml).toContain('class="todo-item is-canceled"');
+		expect(lightHtml).toContain('class="todo-status-icon"');
+		expect(lightHtml).toContain("#C00000");
+
+		const darkHtml = buildExportHtml({ ...baseCtx, themeMode: "dark", todos });
+		expect(darkHtml).toContain("#f87171");
 	});
 });

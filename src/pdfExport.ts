@@ -7,6 +7,7 @@
 import { getTextColorForBackground } from "./components/colorUtils";
 import { stripHtml, timeToMinutes, type TimelineItem, type TodoItem } from "./parser";
 import type { CustomCategory, SidebarTheme } from "./settings";
+import { getTodoCheckboxSvgMarkup } from "./todoCheckbox";
 
 export interface ExportContext {
 	dateHeader: string;
@@ -46,6 +47,10 @@ const LIGHT_COLORS = {
 	textNormal: "#1e293b",
 	textMuted: "#64748b",
 	borderColor: "#e2e8f0",
+	todoBorder: "#94a3b8",
+	todoAccent: "#3b82f6",
+	todoCanceled: "#C00000",
+	todoForwarded: "#6366f1",
 };
 
 const DARK_COLORS = {
@@ -54,6 +59,10 @@ const DARK_COLORS = {
 	textNormal: "#e2e8f0",
 	textMuted: "#94a3b8",
 	borderColor: "#334155",
+	todoBorder: "#64748b",
+	todoAccent: "#60a5fa",
+	todoCanceled: "#f87171",
+	todoForwarded: "#818cf8",
 };
 
 export function buildExportHtml(ctx: ExportContext): string {
@@ -108,7 +117,7 @@ export function buildExportHtml(ctx: ExportContext): string {
 					${ctx.todos
 						.map(
 							(item) =>
-								`<li class="${item.checked ? "is-checked" : ""}"><input type="checkbox" disabled ${item.checked ? "checked" : ""}/> <span>${escapeHtml(stripHtml(item.text))}</span></li>`
+								`<li class="todo-item is-${item.status}">${getTodoCheckboxSvgMarkup(item.status)}<span>${escapeHtml(stripHtml(item.text))}</span></li>`
 						)
 						.join("")}
 				</ul>
@@ -134,7 +143,14 @@ export function buildExportHtml(ctx: ExportContext): string {
 	.todos-block { border: 1px solid ${colors.borderColor}; border-radius: 6px; padding: 12px 16px; }
 	.todos-title { font-weight: 600; margin-bottom: 8px; }
 	.todos-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-	.todos-list li.is-checked span { text-decoration: line-through; color: ${colors.textMuted}; }
+	.todos-list li.todo-item { display: flex; align-items: center; gap: 8px; }
+	.todos-list .todo-status-icon { flex-shrink: 0; display: block; color: ${colors.todoBorder}; }
+	.todos-list li.is-incomplete .todo-status-icon { color: ${colors.todoAccent}; }
+	.todos-list li.is-done .todo-status-icon { color: ${colors.todoAccent}; }
+	.todos-list li.is-canceled .todo-status-icon { color: ${colors.todoCanceled}; }
+	.todos-list li.is-forwarded .todo-status-icon { color: ${colors.todoForwarded}; }
+	.todos-list li.is-done span { text-decoration: line-through; color: ${colors.textMuted}; }
+	.todos-list li.is-canceled span { text-decoration: line-through; color: ${colors.todoCanceled}; }
 	@media print { .print-btn { display: none; } body { padding: 0; } }
 </style>
 </head>
