@@ -1,6 +1,6 @@
 # Daily Work Log
 
-An Obsidian plugin that visualizes daily time tracking (Events) and To-Do lists directly from your daily markdown notes — no YAML frontmatter required.
+An Obsidian plugin that visualizes daily time tracking (Events) and To-Do lists directly from your daily markdown notes.
 
 *[한국어 안내는 README.ko.md를 참고하세요.](./README.ko.md)*
 
@@ -62,12 +62,12 @@ npm run build   # outputs dist/main.js, dist/manifest.json, dist/styles.css
 
 For active development, use `npm run dev` instead — it rebuilds automatically on every change (esbuild watch mode).
 
-> #### **[!TIP]**  
->
+> #### **[!TIP]**
+> 
 > **Switching from DayTime Tracker?** That plugin stores its data as `timeline-logs` / `timeline-todos` YAML frontmatter properties instead of plain body text. `scripts/migrate-from-daytimetracker.mjs` converts your existing daily notes to this plugin's format.
->
+> 
 > This script is only in the source repository, not in the release download (the release only contains `main.js`/`manifest.json`/`styles.css`) — you'll need to clone this repo and run `npm install` first:
->
+> 
 > ```bash
 > git clone https://github.com/seongchan/DailyWorkLog.git
 > cd DailyWorkLog
@@ -75,7 +75,7 @@ For active development, use `npm run dev` instead — it rebuilds automatically 
 > node scripts/migrate-from-daytimetracker.mjs <path-to-your-vault>            # dry run — writes nothing, just previews
 > node scripts/migrate-from-daytimetracker.mjs <path-to-your-vault> --write    # actually rewrite the files
 > ```
->
+> 
 > Always run the dry run first and back up your vault before using `--write` — this rewrites daily notes in place and there's no undo. See the comment at the top of the script for exactly what does and doesn't get migrated.
 
 ## Usage
@@ -101,7 +101,10 @@ You don't need the sidebar at all — the sidebar is just a UI on top of plain m
 # ToDo
 
 - [ ] Something to do
+- [/] Something in progress
 - [x] Something already done
+- [-] Something canceled
+- [>] Something forwarded
 ```
 
 - `- HH:mm - HH:mm [Category] description` for an Event. The `[Category]` part is optional; the category name must match one of the names configured in **Settings → Category Management** to pick up its color (an unrecognized or missing category just shows as uncategorized).
@@ -155,7 +158,7 @@ npm run build   # type-check (tsc) + production build
 
 ### 0.6.1 (2026-12-29)
 
-- **Added 5-State To-Do Checkboxes (Things Basic Convention)**:
+- **Added 5-State To-Do Checkboxes (adopting the Basic checkbox notation from the Obsidian [Things](https://community.obsidian.md/themes/things) theme)**:
   - **Supported States & Click-to-Cycle**: supports `- [ ]` (To-do), `- [/]` (Incomplete), `- [x]` (Done), `- [-]` (Canceled), and `- [>]` (Forwarded), cycling in order on click across the sidebar, Weekly Dashboard (checkbox icon click only), and Markdown editors (Live Preview & Reading View).
   - **Done & Canceled Styling**: both render with strikethrough; Canceled items use red text (`#C00000` in Light mode, `#f87171` in Dark mode) across the sidebar, Weekly Dashboard, PDF/HTML export, and Markdown editors. Only `- [x]` counts as completed in progress counters and Work Insights.
 
