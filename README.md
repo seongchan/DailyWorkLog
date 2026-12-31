@@ -47,7 +47,15 @@ Free-form notes go here — not parsed or shown in the sidebar.
 
 ## Installation
 
-This plugin isn't published on the Community Plugins browser yet. To install manually:
+> [!NOTE]
+> **Upcoming minimum Obsidian version change**: This release supports **Obsidian 1.11.0+**. Starting with the next minor release, the minimum required Obsidian version (`minAppVersion`) will be raised to **1.13.0** to adopt Obsidian's declarative settings API (enabling built-in Settings Search). Vaults running Obsidian below 1.13.0 will continue to work seamlessly on the last 1.11.0-compatible release via `versions.json`.
+
+### From Community Plugins
+
+1. In Obsidian, go to **Settings → Community plugins** (turn off Restricted mode if needed) and click **Browse**.
+2. Search for **Daily Work Log**, click **Install**, and then **Enable**.
+
+### Manual installation
 
 1. Download `main.js`, `manifest.json`, and `styles.css` from a [release](../../releases) (or build them yourself — see below).
 2. Copy the three files into `<your vault>/.obsidian/plugins/daily-work-log/`.
@@ -147,6 +155,11 @@ When viewing Event/To-Do content in the sidebar, HTML tags are stripped out. Thi
 - **Editor Custom Checkboxes**: toggles the 5-state checkbox styling and click-to-cycle behavior inside Obsidian's Markdown editors (Live Preview and Reading View).
 - **Category Management**: add, rename, recolor, or delete categories, or reset to the defaults.
 
+## Privacy & Vault Access
+
+- All data stays strictly local in your markdown files — this plugin makes **no network requests** and collects **no telemetry**.
+- When aggregating statistics in **Work Insights**, the plugin scans markdown (`.md`) files inside your configured **Daily Note Folder** (or across the vault's `.md` files when no folder is set) locally to match daily note filenames and compute summaries.
+
 ## Development
 
 ```bash
@@ -155,6 +168,12 @@ npm run build   # type-check (tsc) + production build
 ```
 
 ## Changelog
+
+### 0.6.2 (2026-12-31)
+
+- **Package Configuration**: updated dependency declarations in `package.json`.
+- **Documentation Updates**: updated installation instructions and added a privacy & vault access note.
+- **Upcoming Compatibility Notice**: this release keeps `minAppVersion` at **1.11.0**. Starting with the next minor release, the minimum required Obsidian version will be raised to **1.13.0** to support Obsidian's built-in Settings Search (`getSettingDefinitions()`). Vaults on older Obsidian versions will automatically stay on the last 1.11.0-compatible release via `versions.json`.
 
 ### 0.6.1 (2026-12-29)
 
