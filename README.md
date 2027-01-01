@@ -2,6 +2,9 @@
 
 An Obsidian plugin that visualizes daily time tracking (Events) and To-Do lists directly from your daily markdown notes.
 
+> [!NOTE]
+> Starting with the next minor release, the minimum required Obsidian version will be raised to **1.13.0** to support Obsidian's built-in Settings Search. 
+
 *[한국어 안내는 README.ko.md를 참고하세요.](./README.ko.md)*
 
 ![Daily Work Log](./DailyWorkLog.png)
@@ -33,8 +36,11 @@ Notes are named `YYYY-MM-DD.md` by default (configurable — see **Date Format**
 
 # ToDo
 
-- [x] Submit weekly report
-- [ ] Review pull requests
+- [ ] Something to do
+- [/] Something in progress
+- [x] Something already done
+- [-] Something canceled
+- [>] Something forwarded
 
 # Diary
 
